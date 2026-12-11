@@ -66,6 +66,7 @@ import com.cmt.app.ui.components.rememberTorch
 @Composable
 fun EventsScreen(vm: AppViewModel, onOpenEvent: (Long) -> Unit, onOpenSettings: () -> Unit, onOpenSos: () -> Unit) {
     val state by vm.events.collectAsStateWithLifecycle()
+    val sos by vm.sos.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val all = state.data?.events.orEmpty()
     val shown = if (tab == 0) all.filter { !it.isPast } else all.filter { it.isPast }
@@ -78,7 +79,7 @@ fun EventsScreen(vm: AppViewModel, onOpenEvent: (Long) -> Unit, onOpenSettings: 
                 }
             }
         },
-        bottomBar = { SosBar(showSos = state.data?.sosEnabled ?: true, onClick = onOpenSos) },
+        bottomBar = { SosBar(showSos = sos.sosEnabled, onClick = onOpenSos) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             TabRow(selectedTabIndex = tab) {

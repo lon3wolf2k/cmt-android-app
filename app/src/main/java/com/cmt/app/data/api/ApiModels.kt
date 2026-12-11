@@ -29,6 +29,20 @@ data class EventsResponse(
     val generated: String = "",
 )
 
+/**
+ * GET rsm/v1/app/config (plugin 1.35+): only the SOS switches and the organizer
+ * contact. Small and never cached, so the app reads it each time it opens.
+ */
+@Serializable
+data class SosConfig(
+    val emergency: Emergency? = null,
+    @SerialName("sos_enabled") val sosEnabled: Boolean = true,
+    @SerialName("sos_112") val sos112: Boolean = true,
+)
+
+/** The same switches as carried in the events response (older plugins). */
+val EventsResponse.sosConfig: SosConfig get() = SosConfig(emergency, sosEnabled, sos112)
+
 @Serializable
 data class Emergency(
     val phone: String = "",

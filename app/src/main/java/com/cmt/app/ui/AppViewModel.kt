@@ -9,12 +9,15 @@ import com.cmt.app.data.Language
 import com.cmt.app.data.OfflineMapState
 import com.cmt.app.data.api.ApiEvent
 import com.cmt.app.data.api.ApiRace
+import com.cmt.app.data.api.SosConfig
+import com.cmt.app.data.api.sosConfig
 import com.cmt.app.domain.Track
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -30,6 +33,19 @@ class AppViewModel(private val c: AppContainer) : ViewModel() {
         .flatMapLatest { c.events.state(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, c.events.state(_lang.value).value)
 
+    /**
+     * SOS switches and organizer contact. The config endpoint wins (fresh on every
+     * return to the app, one copy for all languages); older plugins fall back to
+     * the events response of the current language.
+     */
+    val sos: StateFlow<SosConfig> = combine(c.sosConfig.state, events) { cfg, ev ->
+        cfg ?: ev.data?.sosConfig ?: SosConfig()
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        c.sosConfig.state.value ?: events.value.data?.sosConfig ?: SosConfig(),
+    )
+
     val offlineMap: StateFlow<OfflineMapState> = c.offlineMap.state
 
     /** Bumped after a GPX download so screens re-read the saved route. */
@@ -42,17 +58,23 @@ class AppViewModel(private val c: AppContainer) : ViewModel() {
     private var lastAutoRefresh = 0L
 
     /**
-     * Called each time the app comes to the foreground, so a change on the site
-     * (for example the SOS switch) shows without restarting the app. At most once a minute.
+     * Called each time the app comes to the foreground. The SOS switches are
+     * checked every time (a tiny request); the events at most once a minute.
      */
     fun refreshOnForeground() {
+        viewModelScope.launch { c.sosConfig.refresh() }
         val now = System.currentTimeMillis()
         if (now - lastAutoRefresh < 60_000L) return
         lastAutoRefresh = now
-        refresh()
+        refreshEvents()
     }
 
     fun refresh() {
+        viewModelScope.launch { c.sosConfig.refresh() }
+        refreshEvents()
+    }
+
+    private fun refreshEvents() {
         viewModelScope.launch {
             c.events.refresh(_lang.value)
             syncUpcomingRoutes()
