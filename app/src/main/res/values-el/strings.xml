@@ -129,4 +129,13 @@
     <string name="sos_race_station_ahead">Αγώνας %1$s, χλμ %2$s. Σταθμός «%3$s» %4$s χλμ μπροστά.</string>
     <string name="sos_race_station_behind">Αγώνας %1$s, χλμ %2$s. Σταθμός «%3$s» %4$s χλμ πίσω.</string>
     <string name="sos_emergency_112">Αριθμός έκτακτης ανάγκης 112</string>
+    <string name="offline_banner">Χωρίς σύνδεση</string>
+    <string name="offline_banner_since">Χωρίς σύνδεση · δεδομένα από %1$s</string>
+    <string name="sos_offline_note">Χωρίς internet: η κλήση και το SMS λειτουργούν μέσω του δικτύου κινητής.</string>
+    <string name="map_no_basemap">Χωρίς σύνδεση: το φόντο του χάρτη μπορεί να μη φορτώνει. Η διαδρομή και η θέση σου φαίνονται κανονικά.</string>
+    <string name="map_no_basemap_download">Χωρίς σύνδεση: το φόντο του χάρτη μπορεί να μη φορτώνει. Κατέβασε τον offline χάρτη από τις Ρυθμίσεις. Η διαδρομή και η θέση σου φαίνονται κανονικά.</string>
+    <string name="gps_off">Το GPS είναι κλειστό</string>
+    <string name="gps_off_text">Άνοιξε την τοποθεσία για να δεις πού βρίσκεσαι στη διαδρομή.</string>
+    <string name="gps_turn_on">Ενεργοποίηση</string>
+    <string name="open_app_settings">Ρυθμίσεις εφαρμογής</string>
 </resources>

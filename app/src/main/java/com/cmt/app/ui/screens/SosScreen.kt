@@ -6,7 +6,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.location.Location
-import android.location.LocationManager
 import android.net.Uri
 import android.text.format.DateFormat
 import android.text.format.DateUtils
@@ -58,7 +57,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cmt.app.R
 import com.cmt.app.data.api.Emergency
@@ -70,7 +68,11 @@ import com.cmt.app.domain.locateOnRoutes
 import com.cmt.app.ui.components.formatKm
 import com.cmt.app.ui.AppViewModel
 import com.cmt.app.ui.components.CmtTopBar
+import com.cmt.app.ui.components.AppSettingsButton
 import com.cmt.app.ui.components.LOCATION_PERMISSIONS
+import com.cmt.app.ui.components.openLocationSettings
+import com.cmt.app.ui.components.rememberLocationEnabled
+import com.cmt.app.ui.components.rememberOnline
 import com.cmt.app.ui.components.LocationUpdates
 import com.cmt.app.ui.components.hasLocationPermission
 import com.cmt.app.ui.theme.CmtColors
@@ -142,7 +144,10 @@ fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PositionCard(context, granted, loc, now, spotLine) { launcher.launch(LOCATION_PERMISSIONS) }
+            PositionCard(context, granted, rememberLocationEnabled(), loc, now, spotLine) { launcher.launch(LOCATION_PERMISSIONS) }
+            if (!rememberOnline()) {
+                Text(stringResource(R.string.sos_offline_note), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            }
 
             // The organizer first (they know the course and have people on it), then 112.
             // The organizer can hide the 112 actions from the plugin; coordinates and share always stay.
@@ -172,7 +177,7 @@ fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-private fun PositionCard(context: Context, granted: Boolean, loc: Location?, now: Long, spotLine: String?, onGrant: () -> Unit) {
+private fun PositionCard(context: Context, granted: Boolean, gpsOn: Boolean, loc: Location?, now: Long, spotLine: String?, onGrant: () -> Unit) {
     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 1.dp) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.sos_your_position), fontWeight = FontWeight.Bold)
@@ -180,6 +185,7 @@ private fun PositionCard(context: Context, granted: Boolean, loc: Location?, now
                 !granted -> {
                     Text(stringResource(R.string.sos_no_permission))
                     OutlinedButton(onClick = onGrant) { Text(stringResource(R.string.grant_location)) }
+                    AppSettingsButton()
                 }
                 loc == null -> {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -187,8 +193,9 @@ private fun PositionCard(context: Context, granted: Boolean, loc: Location?, now
                         Spacer(Modifier.width(10.dp))
                         Text(stringResource(R.string.sos_waiting_fix))
                     }
-                    if (!isLocationEnabled(context)) {
+                    if (!gpsOn) {
                         Text(stringResource(R.string.sos_location_off), color = MaterialTheme.colorScheme.error)
+                        OutlinedButton(onClick = { openLocationSettings(context) }) { Text(stringResource(R.string.gps_turn_on)) }
                     }
                 }
                 else -> {
@@ -302,9 +309,4 @@ private fun Context.startSafely(intent: Intent) {
         // No dialer or SMS app (a tablet, for example): nothing to hand over to.
         Toast.makeText(this, getString(R.string.sos_no_app), Toast.LENGTH_LONG).show()
     }
-}
-
-private fun isLocationEnabled(context: Context): Boolean {
-    val lm = context.getSystemService(LocationManager::class.java) ?: return true
-    return LocationManagerCompat.isLocationEnabled(lm)
 }
