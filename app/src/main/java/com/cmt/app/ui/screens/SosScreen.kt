@@ -144,13 +144,19 @@ fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
             PositionCard(context, granted, loc, now, spotLine) { launcher.launch(LOCATION_PERMISSIONS) }
 
             // The organizer first (they know the course and have people on it), then 112.
+            // The organizer can hide the 112 actions from the plugin; coordinates and share always stay.
+            val show112 = events.data?.sos112 ?: true
             if (organizer != null) {
                 OrganizerSection(context, organizer, message)
-                Spacer(Modifier.height(4.dp))
-                EmergencySection(context, message)
+                if (show112) {
+                    Spacer(Modifier.height(4.dp))
+                    EmergencySection(context, message)
+                }
             } else {
-                EmergencySection(context, message)
-                Spacer(Modifier.height(4.dp))
+                if (show112) {
+                    EmergencySection(context, message)
+                    Spacer(Modifier.height(4.dp))
+                }
                 Text(stringResource(R.string.sos_organizer), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.sos_no_organizer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
