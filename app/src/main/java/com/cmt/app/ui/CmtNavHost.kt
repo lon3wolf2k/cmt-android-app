@@ -1,6 +1,8 @@
 package com.cmt.app.ui
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -31,6 +33,8 @@ private object Routes {
 fun CmtNavHost(container: AppContainer) {
     val vm: AppViewModel = viewModel(factory = AppViewModel.Factory(container))
     val nav = rememberNavController()
+    // Sync when the app opens and each time it comes back to the foreground.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { vm.refreshOnForeground() }
     val ids = listOf(
         navArgument("eventId") { type = NavType.LongType },
         navArgument("raceId") { type = NavType.LongType },
