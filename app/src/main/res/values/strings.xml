@@ -101,8 +101,8 @@
     <string name="sos_sms_organizer">Send my position by SMS</string>
     <string name="sos_share">Share my position…</string>
     <string name="sos_no_organizer">The organizer’s phone number is not set on the site yet.</string>
-    <string name="sos_message">SOS – Corfu Mountain Trail. I need help.\nPosition: %1$s (%2$s)\nAccuracy: ±%3$d m, at %4$s\n%5$s</string>
-    <string name="sos_message_no_fix">SOS – Corfu Mountain Trail. I need help. My phone has no GPS position yet.</string>
+    <string name="sos_message">I need help, I\'m at: %1$s\nCoordinates: %2$s (±%3$d m, %4$s) · Corfu Mountain Trail</string>
+    <string name="sos_message_no_fix">I need help. My phone has no GPS position yet. · Corfu Mountain Trail</string>
     <string name="sos_disclaimer_short">The position comes from your phone’s GPS and may be wrong.</string>
     <string name="location_disclaimer_title">Disclaimer</string>
     <string name="location_disclaimer">Your position on the map and on the SOS screen comes from your phone’s GPS and location services. It can be inaccurate, late or missing (forest, gorges, clouds, battery saver, no signal). The organization is not responsible for wrong or missing location, for problems with the phone, the mobile network or the map, or for decisions based on them. Always follow the course markings and the instructions of the race staff.</string>

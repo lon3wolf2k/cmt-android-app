@@ -22,9 +22,12 @@ object Sos {
         return String.format(Locale.US, "%d°%06.3f'%c", deg, min, if (value >= 0) pos else neg)
     }
 
-    /** A free map link that opens in any browser. */
+    /**
+     * Google Maps link (documented "Maps URLs" format: no API key, no cost). Opens the
+     * Google Maps app on the receiver's phone, or the browser.
+     */
     fun mapLink(lat: Double, lon: Double): String =
-        String.format(Locale.US, "https://www.openstreetmap.org/?mlat=%.5f&mlon=%.5f#map=16/%.5f/%.5f", lat, lon, lat, lon)
+        String.format(Locale.US, "https://www.google.com/maps/search/?api=1&query=%.5f,%.5f", lat, lon)
 
     /** Keeps digits and a leading +, so "+30 694 123 4567" dials as "+306941234567". */
     fun dialable(phone: String): String {

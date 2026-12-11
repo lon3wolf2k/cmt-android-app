@@ -19,7 +19,7 @@ class SosTest {
     @Test
     fun mapLink() {
         assertEquals(
-            "https://www.openstreetmap.org/?mlat=39.62345&mlon=19.91234#map=16/39.62345/19.91234",
+            "https://www.google.com/maps/search/?api=1&query=39.62345,19.91234",
             Sos.mapLink(39.62345, 19.91234),
         )
     }

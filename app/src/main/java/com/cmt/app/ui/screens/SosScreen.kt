@@ -109,11 +109,10 @@ fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
     val message = if (loc != null) {
         stringResource(
             R.string.sos_message,
+            Sos.mapLink(loc.latitude, loc.longitude),
             Sos.coordinates(loc.latitude, loc.longitude),
-            Sos.degreesMinutes(loc.latitude, loc.longitude),
             loc.accuracy.toInt(),
             DateFormat.getTimeFormat(context).format(Date(loc.time)),
-            Sos.mapLink(loc.latitude, loc.longitude),
         )
     } else {
         stringResource(R.string.sos_message_no_fix)
