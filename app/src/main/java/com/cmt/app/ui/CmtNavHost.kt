@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -21,6 +23,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.cmt.app.data.AppContainer
 import com.cmt.app.ui.components.OfflineBanner
+import com.cmt.app.ui.components.TorchController
+import com.cmt.app.ui.components.TorchMode
 import com.cmt.app.ui.components.rememberOnline
 import com.cmt.app.ui.screens.EventScreen
 import com.cmt.app.ui.screens.EventsScreen
@@ -53,6 +57,15 @@ fun CmtNavHost(container: AppContainer) {
     )
 
     val online = rememberOnline()
+
+    // A flashing distress signal runs only while the app is on screen, so keep the screen on.
+    val torchMode by TorchController.mode.collectAsStateWithLifecycle()
+    val flashing = torchMode == TorchMode.SOS || torchMode == TorchMode.MOUNTAIN
+    val view = LocalView.current
+    DisposableEffect(flashing) {
+        view.keepScreenOn = flashing
+        onDispose { view.keepScreenOn = false }
+    }
     val events by vm.events.collectAsStateWithLifecycle()
 
     // Without internet a thin strip sits above every screen; it takes the status
