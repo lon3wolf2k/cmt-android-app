@@ -155,7 +155,7 @@ private fun SosBar(showSos: Boolean, onClick: () -> Unit) {
 
 /**
  * Tap: steady light on or off (any light off). The arrow beside it offers the
- * flashing mountain distress signal, which keeps going on every screen of the app.
+ * flashing distress signals, which keep going on every screen of the app.
  */
 @Composable
 private fun TorchButtons(mode: TorchMode, set: (TorchMode) -> Unit) {
@@ -170,6 +170,7 @@ private fun TorchButtons(mode: TorchMode, set: (TorchMode) -> Unit) {
         when (mode) {
             TorchMode.OFF -> R.string.flashlight_state_off
             TorchMode.STEADY -> R.string.flashlight_state_on
+            TorchMode.SOS -> R.string.flashlight_sos
             TorchMode.MOUNTAIN -> R.string.flashlight_mountain
         },
     )
@@ -185,6 +186,7 @@ private fun TorchButtons(mode: TorchMode, set: (TorchMode) -> Unit) {
             Spacer(Modifier.width(6.dp))
             Text(
                 when (mode) {
+                    TorchMode.SOS -> "SOS"
                     TorchMode.MOUNTAIN -> stringResource(R.string.flashlight_mountain_short)
                     else -> stringResource(R.string.flashlight)
                 },
@@ -205,6 +207,7 @@ private fun TorchButtons(mode: TorchMode, set: (TorchMode) -> Unit) {
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 listOf(
                     TorchMode.STEADY to R.string.flashlight_steady,
+                    TorchMode.SOS to R.string.flashlight_sos,
                     TorchMode.MOUNTAIN to R.string.flashlight_mountain,
                 ).forEach { (m, text) ->
                     DropdownMenuItem(

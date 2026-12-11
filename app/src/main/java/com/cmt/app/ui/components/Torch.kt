@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-enum class TorchMode { OFF, STEADY, MOUNTAIN }
+enum class TorchMode { OFF, STEADY, SOS, MOUNTAIN }
 
 /**
  * The phone's flashlight, for the whole app, so a flashing pattern keeps going
@@ -73,6 +73,7 @@ object TorchController {
         when (mode) {
             TorchMode.OFF -> light(false)
             TorchMode.STEADY -> light(true)
+            TorchMode.SOS -> flash(TorchPattern.SOS)
             TorchMode.MOUNTAIN -> flash(TorchPattern.MOUNTAIN)
         }
     }
