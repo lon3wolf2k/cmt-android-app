@@ -15,7 +15,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,8 +36,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,6 +61,8 @@ import com.cmt.app.ui.components.LocationUpdates
 import com.cmt.app.ui.components.hasLocationPermission
 import com.cmt.app.domain.FinishPredictor
 import com.cmt.app.domain.OfflineStyle
+import com.cmt.app.domain.bearingDeg
+import com.cmt.app.domain.lerpBearing
 import com.cmt.app.domain.pointAtKm
 import com.cmt.app.data.api.ApiRace
 import kotlinx.coroutines.delay
@@ -68,6 +79,7 @@ import com.cmt.app.ui.AppViewModel
 import com.cmt.app.ui.components.CmtTopBar
 import com.cmt.app.ui.components.formatKm
 import com.cmt.app.ui.theme.CmtColors
+import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
@@ -75,6 +87,9 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.HillshadeLayer
+import org.maplibre.android.style.sources.RasterDemSource
+import org.maplibre.android.style.sources.TileSet
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
@@ -88,6 +103,11 @@ private const val SRC_ROUTE = "cmt-route"
 private const val SRC_DONE = "cmt-done"
 private const val SRC_ME = "cmt-me"
 private const val SRC_STATIONS = "cmt-stations"
+private const val SRC_DEM = "cmt-dem"
+private const val LAYER_HILLSHADE = "cmt-hillshade"
+
+/** Free elevation tiles (AWS Open Data "Terrain Tiles", terrarium encoding, no key). */
+private const val DEM_TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
 @Composable
 fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit) {
@@ -135,6 +155,11 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
         else predictor.predict(p.kmDone, now - start, nextStation(stations, p.kmDone)?.first?.km)
     }
 
+    // --- Fly-along preview --------------------------------------------------------------
+    var flyMode by remember { mutableStateOf(false) }
+    var flying by remember { mutableStateOf(false) }
+    var flyKm by remember { mutableDoubleStateOf(0.0) }
+
     // --- Map -----------------------------------------------------------------------------
     var style by remember { mutableStateOf<Style?>(null) }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
@@ -149,6 +174,10 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
             MapLibreView(Modifier.fillMaxSize()) { mapView ->
                 mapView.getMapAsync { m ->
                     map = m
+                    // Touching the map pauses the fly-along.
+                    m.addOnCameraMoveStartedListener { reason ->
+                        if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) flying = false
+                    }
                     val builder = if (offline) {
                         Style.Builder().fromJson(
                             OfflineStyle.build(
@@ -187,6 +216,34 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
                 }
             }
 
+            // Fly-along: the camera follows the route, tilted, over shaded relief.
+            LaunchedEffect(flyMode, style) {
+                val s = style ?: return@LaunchedEffect
+                if (flyMode && !offline) addHillshade(s, dark)
+                s.getLayer(LAYER_HILLSHADE)?.setProperties(
+                    PropertyFactory.visibility(if (flyMode) Property.VISIBLE else Property.NONE)
+                )
+            }
+            LaunchedEffect(flying, style, t) {
+                val m = map ?: return@LaunchedEffect
+                if (!flying || style == null || t == null || t.points.size < 2) return@LaunchedEffect
+                val total = t.totalKm
+                // About 1.2 s per km, between 40 s and 2.5 min for the whole route.
+                val kmPerMs = total / (total * 1200.0).coerceIn(40_000.0, 150_000.0)
+                if (flyKm >= total) flyKm = 0.0
+                var bearing = m.cameraPosition.bearing
+                var last = 0L
+                while (flyKm < total) {
+                    withFrameNanos { ns ->
+                        val dt = if (last == 0L) 0L else (ns - last) / 1_000_000L
+                        last = ns
+                        flyKm = (flyKm + dt * kmPerMs).coerceAtMost(total)
+                    }
+                    bearing = flyCamera(m, t, flyKm, bearing, 0.05)
+                }
+                flying = false
+            }
+
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatusCard(
                     title = race?.title.orEmpty(),
@@ -210,7 +267,44 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
                 }
             }
 
-            if (progress != null) {
+            if (t != null && t.points.size >= 2 && !flyMode) {
+                OutlinedButton(
+                    onClick = {
+                        flyMode = true
+                        flying = true
+                    },
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 96.dp, end = 12.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface),
+                ) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                    Spacer(Modifier.width(4.dp))
+                    Text(stringResource(R.string.fly_start))
+                }
+            }
+
+            if (flyMode && t != null) {
+                FlyCard(
+                    track = t,
+                    km = flyKm,
+                    playing = flying,
+                    online = !offline,
+                    onPlayPause = { flying = !flying },
+                    onSeek = { km ->
+                        flying = false
+                        flyKm = km
+                        map?.let { flyCamera(it, t, km, it.cameraPosition.bearing, 1.0) }
+                    },
+                    onClose = {
+                        flying = false
+                        flyMode = false
+                        map?.let { m ->
+                            val bounds = LatLngBounds.Builder().includes(t.points.map { LatLng(it.lat, it.lon) }).build()
+                            m.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 80))
+                        }
+                    },
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
+                )
+            } else if (progress != null) {
                 ProgressCard(progress, stations, prediction, now, Modifier.align(Alignment.BottomCenter).padding(12.dp))
             }
 
@@ -334,7 +428,83 @@ private fun rememberRunStart(raceId: Long, race: ApiRace?, progress: RouteProgre
     return fromSite ?: saved
 }
 
+@Composable
+private fun FlyCard(
+    track: Track,
+    km: Double,
+    playing: Boolean,
+    online: Boolean,
+    onPlayPause: () -> Unit,
+    onSeek: (Double) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier,
+) {
+    val total = track.totalKm
+    val here = track.pointAtKm(km)
+    Surface(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 3.dp) {
+        Column(Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onPlayPause) {
+                    if (playing) Icon(painterResource(R.drawable.ic_pause), contentDescription = stringResource(R.string.fly_pause))
+                    else Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.fly_play))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.fly_position, formatKm(round1(km)), formatKm(round1(total))),
+                        fontWeight = FontWeight.Bold,
+                    )
+                    here?.ele?.let {
+                        Text(stringResource(R.string.fly_elevation, it.toInt()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.fly_close)) }
+            }
+            Slider(
+                value = if (total > 0) (km / total).toFloat() else 0f,
+                onValueChange = { onSeek(it * total) },
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+            if (online) {
+                Text(
+                    stringResource(R.string.fly_terrain_credit),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                )
+            }
+        }
+    }
+}
 
+/** Puts the tilted camera at [km], turning towards the route ahead. Returns the new bearing. */
+private fun flyCamera(map: MapLibreMap, track: Track, km: Double, bearing: Double, turn: Double): Double {
+    val here = track.pointAtKm(km) ?: return bearing
+    val ahead = track.pointAtKm((km + 0.4).coerceAtMost(track.totalKm)) ?: here
+    val b = if (ahead.lat == here.lat && ahead.lon == here.lon) bearing else lerpBearing(bearing, bearingDeg(here, ahead), turn)
+    map.moveCamera(
+        CameraUpdateFactory.newCameraPosition(
+            CameraPosition.Builder().target(LatLng(here.lat, here.lon)).zoom(14.0).tilt(60.0).bearing(b).build()
+        )
+    )
+    return b
+}
+
+/** Shaded relief under the route, from free elevation tiles. Added once, hidden when not flying. */
+private fun addHillshade(style: Style, dark: Boolean) {
+    if (style.getSource(SRC_DEM) != null) return
+    val tiles = TileSet("2.1.0", DEM_TILES).apply {
+        encoding = "terrarium"
+        setMaxZoom(14f)
+        attribution = "Terrain Tiles: Mapzen, AWS Open Data"
+    }
+    style.addSource(RasterDemSource(SRC_DEM, tiles, 256))
+    val layer = HillshadeLayer(LAYER_HILLSHADE, SRC_DEM).withProperties(
+        PropertyFactory.hillshadeExaggeration(if (dark) 0.6f else 0.5f),
+        PropertyFactory.hillshadeShadowColor(arrayOf(if (dark) "#000000" else "#3B4A3F")),
+        PropertyFactory.hillshadeHighlightColor(arrayOf(if (dark) "#5A6B60" else "#FFFFFF")),
+    )
+    if (style.getLayer("cmt-route-line") != null) style.addLayerBelow(layer, "cmt-route-line") else style.addLayer(layer)
+}
 
 @Composable
 private fun Metric(value: String, label: String, modifier: Modifier) {
