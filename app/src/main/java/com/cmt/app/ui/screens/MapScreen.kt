@@ -1,11 +1,7 @@
 package com.cmt.app.ui.screens
 
 import android.Manifest
-import android.annotation.SuppressLint
-import android.content.Context
-import android.content.pm.PackageManager
 import android.location.Location
-import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -46,12 +42,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cmt.app.BuildConfig
 import com.cmt.app.R
+import com.cmt.app.ui.components.LocationUpdates
+import com.cmt.app.ui.components.hasLocationPermission
 import com.cmt.app.domain.OfflineStyle
 import com.cmt.app.domain.RouteMatcher
 import com.cmt.app.domain.RouteProgress
@@ -65,11 +62,6 @@ import com.cmt.app.ui.components.formatKm
 import com.cmt.app.ui.theme.Forest
 import com.cmt.app.ui.theme.Ok
 import com.cmt.app.ui.theme.OrangeDark
-import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationResult
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
@@ -383,29 +375,4 @@ private fun pointAtKm(track: Track, km: Double): TrackPoint? {
         }
     }
     return pts.last()
-}
-
-private fun hasLocationPermission(context: Context) =
-    ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-
-/** GPS fixes every ~2 s while this screen is shown; stops when it leaves. */
-@SuppressLint("MissingPermission")
-@Composable
-private fun LocationUpdates(onLocation: (Location) -> Unit) {
-    val context = LocalContext.current
-    DisposableEffect(Unit) {
-        val client = LocationServices.getFusedLocationProviderClient(context)
-        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 2_000L)
-            .setMinUpdateIntervalMillis(1_000L)
-            .build()
-        val callback = object : LocationCallback() {
-            override fun onLocationResult(result: LocationResult) {
-                result.lastLocation?.let(onLocation)
-            }
-        }
-        client.lastLocation.addOnSuccessListener { it?.let(onLocation) }
-        client.requestLocationUpdates(request, callback, Looper.getMainLooper())
-        onDispose { client.removeLocationUpdates(callback) }
-    }
 }

@@ -43,5 +43,16 @@ class ApiModelsTest {
         )
         assertTrue(r.events[0].translations.isEmpty())
         assertNull(r.offlineMap)
+        assertNull(r.emergency)
+    }
+
+    @Test
+    fun parsesEmergencyContact() {
+        val r = ApiJson.decodeFromString(
+            EventsResponse.serializer(),
+            """{"events":[],"emergency":{"phone":"+30 694 000 0000","name":"Race office"}}"""
+        )
+        assertEquals("+30 694 000 0000", r.emergency!!.phone)
+        assertEquals("Race office", r.emergency!!.name)
     }
 }

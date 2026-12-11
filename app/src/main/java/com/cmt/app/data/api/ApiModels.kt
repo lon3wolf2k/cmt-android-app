@@ -20,7 +20,15 @@ data class EventsResponse(
     val count: Int = 0,
     val events: List<ApiEvent> = emptyList(),
     @SerialName("offline_map") val offlineMap: OfflineMap? = null,
+    /** Organizer emergency contact for the SOS screen (plugin 1.32+); null when not set. */
+    val emergency: Emergency? = null,
     val generated: String = "",
+)
+
+@Serializable
+data class Emergency(
+    val phone: String = "",
+    val name: String = "",
 )
 
 @Serializable

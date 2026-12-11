@@ -101,6 +101,11 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             }
 
             Card {
+                Text(stringResource(R.string.location_disclaimer_title), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.location_disclaimer), style = MaterialTheme.typography.bodyMedium)
+            }
+
+            Card {
                 Text(stringResource(R.string.location), fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.location_privacy))
             }

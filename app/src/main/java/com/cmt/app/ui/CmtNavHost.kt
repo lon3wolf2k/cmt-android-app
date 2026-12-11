@@ -13,10 +13,12 @@ import com.cmt.app.ui.screens.EventsScreen
 import com.cmt.app.ui.screens.MapScreen
 import com.cmt.app.ui.screens.RaceScreen
 import com.cmt.app.ui.screens.SettingsScreen
+import com.cmt.app.ui.screens.SosScreen
 
 private object Routes {
     const val EVENTS = "events"
     const val SETTINGS = "settings"
+    const val SOS = "sos"
     const val EVENT = "event/{eventId}"
     const val RACE = "race/{eventId}/{raceId}"
     const val MAP = "map/{eventId}/{raceId}"
@@ -40,10 +42,14 @@ fun CmtNavHost(container: AppContainer) {
                 vm = vm,
                 onOpenEvent = { nav.navigate(Routes.event(it)) },
                 onOpenSettings = { nav.navigate(Routes.SETTINGS) },
+                onOpenSos = { nav.navigate(Routes.SOS) },
             )
         }
         composable(Routes.SETTINGS) {
             SettingsScreen(vm = vm, onBack = { nav.popBackStack() })
+        }
+        composable(Routes.SOS) {
+            SosScreen(vm = vm, onBack = { nav.popBackStack() })
         }
         composable(Routes.EVENT, arguments = ids.take(1)) { entry ->
             val eventId = entry.arguments?.getLong("eventId") ?: 0L
