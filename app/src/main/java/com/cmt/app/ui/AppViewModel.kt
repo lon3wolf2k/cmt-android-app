@@ -1,0 +1,105 @@
+package com.cmt.app.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.cmt.app.data.AppContainer
+import com.cmt.app.data.EventsState
+import com.cmt.app.data.Language
+import com.cmt.app.data.OfflineMapState
+import com.cmt.app.data.api.ApiEvent
+import com.cmt.app.data.api.ApiRace
+import com.cmt.app.domain.Track
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AppViewModel(private val c: AppContainer) : ViewModel() {
+
+    private val _lang = MutableStateFlow(Language.content())
+    val lang: StateFlow<String> = _lang.asStateFlow()
+
+    val events: StateFlow<EventsState> = _lang
+        .flatMapLatest { c.events.state(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, c.events.state(_lang.value).value)
+
+    val offlineMap: StateFlow<OfflineMapState> = c.offlineMap.state
+
+    /** Bumped after a GPX download so screens re-read the saved route. */
+    private val _gpxVersion = MutableStateFlow(0)
+    val gpxVersion: StateFlow<Int> = _gpxVersion.asStateFlow()
+
+    private val _gpxLoading = MutableStateFlow<Set<Long>>(emptySet())
+    val gpxLoading: StateFlow<Set<Long>> = _gpxLoading.asStateFlow()
+
+    init {
+        refresh()
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            c.events.refresh(_lang.value)
+            syncUpcomingRoutes()
+        }
+    }
+
+    /** Routes of upcoming races are small, so they are saved for offline right away. */
+    private suspend fun syncUpcomingRoutes() {
+        val data = events.value.data ?: return
+        data.events.filter { !it.isPast }.flatMap { it.races }.forEach { race -> syncRace(race) }
+    }
+
+    private suspend fun syncRace(race: ApiRace): Boolean {
+        if (race.gpx == null) return false
+        if (c.gpx.isCurrent(race)) return true
+        _gpxLoading.update { it + race.id }
+        val ok = runCatching { c.gpx.sync(race) }.isSuccess
+        _gpxLoading.update { it - race.id }
+        if (ok) _gpxVersion.update { it + 1 }
+        return ok
+    }
+
+    fun downloadRoute(race: ApiRace) {
+        viewModelScope.launch { syncRace(race) }
+    }
+
+    fun setLanguage(lang: String) {
+        Language.choose(lang)
+        val content = Language.content()
+        if (content != _lang.value) {
+            _lang.value = content
+            refresh()
+        }
+    }
+
+    fun event(id: Long): ApiEvent? = events.value.data?.events?.firstOrNull { it.id == id }
+
+    fun race(eventId: Long, raceId: Long): ApiRace? = event(eventId)?.races?.firstOrNull { it.id == raceId }
+
+    fun isRouteSaved(race: ApiRace): Boolean = c.gpx.savedSize(race.id) != null
+
+    fun savedRouteSize(race: ApiRace): Long? = c.gpx.savedSize(race.id)
+
+    suspend fun track(raceId: Long): Track? = c.gpx.track(raceId)
+
+    fun downloadOfflineMap() {
+        val map = events.value.data?.offlineMap ?: return
+        viewModelScope.launch { c.offlineMap.download(map) }
+    }
+
+    val offlineMapFile get() = c.offlineMap.file
+
+    fun isOfflineMapReady() = c.offlineMap.isReady()
+
+    class Factory(private val c: AppContainer) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = AppViewModel(c) as T
+    }
+}
