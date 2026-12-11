@@ -59,9 +59,7 @@ import com.cmt.app.domain.nextStation
 import com.cmt.app.ui.AppViewModel
 import com.cmt.app.ui.components.CmtTopBar
 import com.cmt.app.ui.components.formatKm
-import com.cmt.app.ui.theme.Forest
-import com.cmt.app.ui.theme.Ok
-import com.cmt.app.ui.theme.OrangeDark
+import com.cmt.app.ui.theme.CmtColors
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
@@ -119,6 +117,7 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
     val offlineState by vm.offlineMap.collectAsStateWithLifecycle()
     val offerMap = events.data?.offlineMap
 
+    val dark = CmtColors.isDark
     Scaffold(topBar = { CmtTopBar(race?.title.orEmpty(), onBack) }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             val t = track
@@ -132,10 +131,11 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
                                 raster = offlineState.savedTileType.lowercase() in setOf("png", "jpg", "jpeg", "webp", "avif"),
                                 minZoom = offerMap?.minZoom ?: 0,
                                 maxZoom = offerMap?.maxZoom ?: 14,
+                                palette = if (dark) OfflineStyle.DARK else OfflineStyle.LIGHT,
                             )
                         )
                     } else {
-                        Style.Builder().fromUri(BuildConfig.ONLINE_STYLE_URL)
+                        Style.Builder().fromUri(if (dark) BuildConfig.ONLINE_STYLE_URL_DARK else BuildConfig.ONLINE_STYLE_URL)
                     }
                     m.setStyle(builder) { s -> style = s }
                 }
@@ -195,7 +195,7 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = 6.dp, bottom = 2.dp),
-                color = Color(0xFF17241D),
+                color = if (CmtColors.isDark) Color(0xFFE6ECE7) else Color(0xFF17241D),
             )
         }
     }
@@ -218,14 +218,14 @@ private fun StatusCard(
                 val (text, color) = when {
                     !granted -> "" to Color.Unspecified
                     progress == null -> stringResource(R.string.map_waiting_gps) to MaterialTheme.colorScheme.onSurfaceVariant
-                    progress.isOffRoute() -> stringResource(R.string.map_off_route, progress.offRouteM.toInt()) to OrangeDark
-                    else -> stringResource(R.string.map_on_route, acc) to Ok
+                    progress.isOffRoute() -> stringResource(R.string.map_off_route, progress.offRouteM.toInt()) to CmtColors.accentText
+                    else -> stringResource(R.string.map_on_route, acc) to CmtColors.ok
                 }
                 if (text.isNotEmpty()) Text(text, color = color, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                if (offline) Text(stringResource(R.string.map_offline_badge), style = MaterialTheme.typography.labelSmall, color = Forest)
+                if (offline) Text(stringResource(R.string.map_offline_badge), style = MaterialTheme.typography.labelSmall, color = CmtColors.brand)
             }
             IconButton(onClick = onCenter, enabled = location != null, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Filled.LocationOn, contentDescription = stringResource(R.string.center_on_me), tint = Forest)
+                Icon(Icons.Filled.LocationOn, contentDescription = stringResource(R.string.center_on_me), tint = CmtColors.brand)
             }
         }
     }
@@ -241,7 +241,7 @@ private fun ProgressCard(p: RouteProgress, stations: List<Station>, modifier: Mo
                 Metric(formatKm(round1(p.kmLeft)), stringResource(R.string.km_left), Modifier.weight(1f))
                 Metric(next?.let { formatKm(round1(it.second)) } ?: "–", stringResource(R.string.km_to_station), Modifier.weight(1f))
             }
-            LinearProgressIndicator(progress = { p.fraction }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Forest)
+            LinearProgressIndicator(progress = { p.fraction }, modifier = Modifier.fillMaxWidth().height(8.dp), color = CmtColors.brand)
             if (next != null) {
                 val s = next.first
                 Text(

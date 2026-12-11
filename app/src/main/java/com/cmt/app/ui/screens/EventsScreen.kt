@@ -43,7 +43,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,7 +58,9 @@ import com.cmt.app.ui.components.CmtTopBar
 import com.cmt.app.ui.components.daysUntil
 import com.cmt.app.ui.components.formatDateRange
 import com.cmt.app.ui.components.formatKm
-import com.cmt.app.ui.theme.OrangeDark
+import com.cmt.app.ui.theme.CmtColors
+import com.cmt.app.ui.theme.Ink
+import com.cmt.app.ui.components.rememberTorch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,23 +114,48 @@ fun EventsScreen(vm: AppViewModel, onOpenEvent: (Long) -> Unit, onOpenSettings: 
 /** Always visible under the list, so it is one tap away. */
 @Composable
 private fun SosBar(onClick: () -> Unit) {
+    val torch = rememberTorch()
     Surface(color = MaterialTheme.colorScheme.background, tonalElevation = 3.dp) {
-        Button(
-            onClick = onClick,
-            colors = ButtonDefaults.buttonColors(containerColor = SosRed, contentColor = Color.White),
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier
+        Row(
+            Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 10.dp)
-                .height(56.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(Icons.Filled.Warning, contentDescription = null)
-            Spacer(Modifier.width(10.dp))
-            Text(stringResource(R.string.sos_button), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+            Button(
+                onClick = onClick,
+                colors = ButtonDefaults.buttonColors(containerColor = SosRed, contentColor = Color.White),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.weight(1f).height(56.dp),
+            ) {
+                Icon(Icons.Filled.Warning, contentDescription = null)
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.sos_button), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            }
+            if (torch.available) {
+                val label = stringResource(if (torch.on) R.string.flashlight_state_on else R.string.flashlight_state_off)
+                Button(
+                    onClick = torch.toggle,
+                    colors = if (torch.on) {
+                        ButtonDefaults.buttonColors(containerColor = TorchYellow, contentColor = Ink)
+                    } else {
+                        ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface)
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp),
+                    modifier = Modifier.height(56.dp).semantics { stateDescription = label },
+                ) {
+                    Icon(painterResource(R.drawable.ic_flashlight), contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.flashlight), fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }
+
+private val TorchYellow = Color(0xFFFFD54F)
 
 @Composable
 fun ErrorBanner(err: SyncError) {
@@ -175,7 +205,7 @@ private fun EventCard(event: ApiEvent, onClick: () -> Unit) {
                     (date + whenText).uppercase(),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = OrangeDark,
+                    color = CmtColors.accentText,
                 )
             }
             Text(event.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)

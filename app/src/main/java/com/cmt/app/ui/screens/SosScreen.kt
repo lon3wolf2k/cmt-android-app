@@ -66,11 +66,11 @@ import com.cmt.app.ui.components.CmtTopBar
 import com.cmt.app.ui.components.LOCATION_PERMISSIONS
 import com.cmt.app.ui.components.LocationUpdates
 import com.cmt.app.ui.components.hasLocationPermission
+import com.cmt.app.ui.theme.CmtColors
 import kotlinx.coroutines.delay
 import java.util.Date
 
 val SosRed = Color(0xFFC62828)
-private val SosRedDark = Color(0xFF8E0000)
 
 /** A fix older than this is shown as "last known position". */
 private const val STALE_MS = 2 * 60 * 1000L
@@ -221,7 +221,7 @@ private fun SosButton(icon: ImageVector, label: String, filled: Boolean, onClick
         OutlinedButton(
             onClick = onClick,
             modifier = mod,
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = SosRedDark),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = CmtColors.sosOutline),
         ) { ButtonContent(icon, label) }
     }
 }

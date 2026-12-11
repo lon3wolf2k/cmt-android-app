@@ -21,9 +21,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -32,11 +35,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cmt.app.BuildConfig
 import com.cmt.app.R
 import com.cmt.app.data.Language
+import com.cmt.app.data.ThemeMode
 import com.cmt.app.ui.AppViewModel
 import com.cmt.app.ui.components.CmtTopBar
 import com.cmt.app.ui.components.formatMb
 import com.cmt.app.ui.theme.Ink
-import com.cmt.app.ui.theme.Ok
+import com.cmt.app.ui.theme.CmtColors
 import com.cmt.app.ui.theme.Orange
 
 @Composable
@@ -44,6 +48,8 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     val events by vm.events.collectAsStateWithLifecycle()
     val map by vm.offlineMap.collectAsStateWithLifecycle()
     val chosen = remember { Language.chosen() }
+    val context = LocalContext.current
+    var theme by remember { mutableStateOf(ThemeMode.chosen(context)) }
 
     Scaffold(topBar = { CmtTopBar(stringResource(R.string.settings), onBack) }) { padding ->
         Column(
@@ -72,6 +78,33 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             }
 
             Card {
+                Text(stringResource(R.string.theme), fontWeight = FontWeight.Bold)
+                listOf(
+                    ThemeMode.SYSTEM to stringResource(R.string.theme_system),
+                    ThemeMode.LIGHT to stringResource(R.string.theme_light),
+                    ThemeMode.DARK to stringResource(R.string.theme_dark),
+                ).forEach { (mode, label) ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = theme == mode,
+                                onClick = {
+                                    theme = mode
+                                    ThemeMode.choose(context, mode)
+                                },
+                                role = Role.RadioButton,
+                            )
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = theme == mode, onClick = null)
+                        Text(label, Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+
+            Card {
                 Text(stringResource(R.string.offline), fontWeight = FontWeight.Bold)
                 val offer = events.data?.offlineMap
                 Row(Modifier.fillMaxWidth()) {
@@ -84,7 +117,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                         map.savedVersion != null -> stringResource(R.string.offline_map_ready, map.savedVersion ?: 0)
                         else -> ""
                     }
-                    Text(status, color = if (map.savedVersion != null) Ok else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                    Text(status, color = if (map.savedVersion != null) CmtColors.ok else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                 }
                 map.progress?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth()) }
                 if (map.failed) Text(stringResource(R.string.offline_map_failed), color = MaterialTheme.colorScheme.error)

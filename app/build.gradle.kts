@@ -22,6 +22,7 @@ android {
         buildConfigField("String", "SITE_URL", "\"https://corfumountaintrail.com\"")
         // Free online map style (OpenFreeMap, no API key).
         buildConfigField("String", "ONLINE_STYLE_URL", "\"https://tiles.openfreemap.org/styles/liberty\"")
+        buildConfigField("String", "ONLINE_STYLE_URL_DARK", "\"https://tiles.openfreemap.org/styles/dark\"")
     }
 
     buildTypes {
