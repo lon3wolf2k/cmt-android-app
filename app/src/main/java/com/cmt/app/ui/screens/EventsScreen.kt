@@ -78,7 +78,7 @@ fun EventsScreen(vm: AppViewModel, onOpenEvent: (Long) -> Unit, onOpenSettings: 
                 }
             }
         },
-        bottomBar = { SosBar(onOpenSos) },
+        bottomBar = { SosBar(showSos = state.data?.sosEnabled ?: true, onClick = onOpenSos) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             TabRow(selectedTabIndex = tab) {
@@ -113,8 +113,9 @@ fun EventsScreen(vm: AppViewModel, onOpenEvent: (Long) -> Unit, onOpenSettings: 
 
 /** Always visible under the list, so it is one tap away. */
 @Composable
-private fun SosBar(onClick: () -> Unit) {
+private fun SosBar(showSos: Boolean, onClick: () -> Unit) {
     val torch = rememberTorch()
+    if (!showSos && !torch.available) return
     Surface(color = MaterialTheme.colorScheme.background, tonalElevation = 3.dp) {
         Row(
             Modifier
@@ -123,15 +124,19 @@ private fun SosBar(onClick: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Button(
-                onClick = onClick,
-                colors = ButtonDefaults.buttonColors(containerColor = SosRed, contentColor = Color.White),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.weight(1f).height(56.dp),
-            ) {
-                Icon(Icons.Filled.Warning, contentDescription = null)
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.sos_button), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            if (showSos) {
+                Button(
+                    onClick = onClick,
+                    colors = ButtonDefaults.buttonColors(containerColor = SosRed, contentColor = Color.White),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.weight(1f).height(56.dp),
+                ) {
+                    Icon(Icons.Filled.Warning, contentDescription = null)
+                    Spacer(Modifier.width(10.dp))
+                    Text(stringResource(R.string.sos_button), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                }
+            } else {
+                Spacer(Modifier.weight(1f))
             }
             if (torch.available) {
                 val label = stringResource(if (torch.on) R.string.flashlight_state_on else R.string.flashlight_state_off)

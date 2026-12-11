@@ -22,6 +22,8 @@ data class EventsResponse(
     @SerialName("offline_map") val offlineMap: OfflineMap? = null,
     /** Organizer emergency contact for the SOS screen (plugin 1.32+); null when not set. */
     val emergency: Emergency? = null,
+    /** Organizer switch for the SOS button (plugin 1.33+). Missing means on. */
+    @SerialName("sos_enabled") val sosEnabled: Boolean = true,
     val generated: String = "",
 )
 
