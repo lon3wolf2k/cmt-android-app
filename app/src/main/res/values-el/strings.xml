@@ -107,4 +107,11 @@
     <string name="location_disclaimer">Η θέση σου στον χάρτη και στην οθόνη SOS προέρχεται από το GPS και τις υπηρεσίες τοποθεσίας του κινητού σου. Μπορεί να είναι ανακριβής, να καθυστερεί ή να λείπει (δάσος, φαράγγια, συννεφιά, εξοικονόμηση μπαταρίας, χωρίς σήμα). Η διοργάνωση δεν ευθύνεται για λάθος ή ελλιπή εντοπισμό τοποθεσίας, για προβλήματα του κινητού, του δικτύου κινητής ή του χάρτη, ούτε για αποφάσεις που βασίζονται σε αυτά. Ακολούθα πάντα τη σήμανση της διαδρομής και τις οδηγίες του προσωπικού του αγώνα.</string>
     <string name="sos_no_app">Δεν υπάρχει εφαρμογή σε αυτή τη συσκευή για αυτή την ενέργεια. Χρησιμοποίησε άλλο κινητό αν μπορείς.</string>
     <string name="version">Έκδοση %1$s</string>
+    <string name="theme">Εμφάνιση</string>
+    <string name="theme_system">Προεπιλογή τηλεφώνου</string>
+    <string name="theme_light">Φωτεινό</string>
+    <string name="theme_dark">Σκοτεινό</string>
+    <string name="flashlight">Φακός</string>
+    <string name="flashlight_state_on">Ανοιχτός</string>
+    <string name="flashlight_state_off">Κλειστός</string>
 </resources>

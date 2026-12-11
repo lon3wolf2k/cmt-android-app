@@ -37,8 +37,7 @@ import com.cmt.app.ui.components.StatusBadge
 import com.cmt.app.ui.components.formatDateRange
 import com.cmt.app.ui.components.formatKm
 import com.cmt.app.ui.components.formatMb
-import com.cmt.app.ui.theme.Forest
-import com.cmt.app.ui.theme.Ok
+import com.cmt.app.ui.theme.CmtColors
 
 @Composable
 fun RaceScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit, onOpenMap: () -> Unit) {
@@ -86,7 +85,7 @@ fun RaceScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit
             }
 
             if (race.aidStations.isNotEmpty()) {
-                Text(stringResource(R.string.aid_stations).uppercase(), fontWeight = FontWeight.ExtraBold, color = Forest)
+                Text(stringResource(R.string.aid_stations).uppercase(), fontWeight = FontWeight.ExtraBold, color = CmtColors.brand)
                 AidStationsTable(race.aidStations)
             }
 
@@ -101,7 +100,7 @@ fun RaceScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit
                             saved != null -> stringResource(R.string.gpx_saved, formatMb(saved))
                             else -> stringResource(R.string.gpx_not_saved)
                         }
-                        Text(status, color = if (saved != null) Ok else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                        Text(status, color = if (saved != null) CmtColors.ok else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     }
                     if (race.gpx != null && saved == null) {
                         OutlinedButton(onClick = { vm.downloadRoute(race) }, enabled = race.id !in loading) {
@@ -112,7 +111,7 @@ fun RaceScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit
                         onClick = onOpenMap,
                         enabled = track != null,
                         modifier = Modifier.fillMaxWidth().height(52.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Forest),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                     ) { Text(stringResource(R.string.show_live_position), fontWeight = FontWeight.ExtraBold) }
                 }
             }
