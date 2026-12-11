@@ -39,7 +39,16 @@ class AppViewModel(private val c: AppContainer) : ViewModel() {
     private val _gpxLoading = MutableStateFlow<Set<Long>>(emptySet())
     val gpxLoading: StateFlow<Set<Long>> = _gpxLoading.asStateFlow()
 
-    init {
+    private var lastAutoRefresh = 0L
+
+    /**
+     * Called each time the app comes to the foreground, so a change on the site
+     * (for example the SOS switch) shows without restarting the app. At most once a minute.
+     */
+    fun refreshOnForeground() {
+        val now = System.currentTimeMillis()
+        if (now - lastAutoRefresh < 60_000L) return
+        lastAutoRefresh = now
         refresh()
     }
 

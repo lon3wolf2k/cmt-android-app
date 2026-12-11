@@ -2,10 +2,14 @@ package com.cmt.app.data
 
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Light / dark choice, saved on the phone. Applied through AppCompat's night mode,
- * so the whole app, the system bars and isSystemInDarkTheme() follow it.
+ * Light / dark choice, saved on the phone. Compose reads [mode] (so a change shows
+ * at once, without restarting the screen); AppCompat's night mode is set as well for
+ * the window background.
  */
 object ThemeMode {
     const val SYSTEM = "system"
@@ -15,16 +19,23 @@ object ThemeMode {
     private const val PREFS = "settings"
     private const val KEY = "theme"
 
+    private val _mode = MutableStateFlow(SYSTEM)
+    val mode: StateFlow<String> = _mode.asStateFlow()
+
     fun chosen(context: Context): String =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, SYSTEM) ?: SYSTEM
 
     fun choose(context: Context, mode: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, mode).apply()
+        _mode.value = mode
         apply(mode)
     }
 
     /** Call once at start-up (Application.onCreate). */
-    fun applySaved(context: Context) = apply(chosen(context))
+    fun applySaved(context: Context) {
+        _mode.value = chosen(context)
+        apply(_mode.value)
+    }
 
     private fun apply(mode: String) {
         AppCompatDelegate.setDefaultNightMode(

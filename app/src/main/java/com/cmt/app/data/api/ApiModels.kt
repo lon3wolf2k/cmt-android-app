@@ -24,6 +24,8 @@ data class EventsResponse(
     val emergency: Emergency? = null,
     /** Organizer switch for the SOS button (plugin 1.33+). Missing means on. */
     @SerialName("sos_enabled") val sosEnabled: Boolean = true,
+    /** Organizer switch for the 112 actions on the SOS screen (plugin 1.34+). Missing means on. */
+    @SerialName("sos_112") val sos112: Boolean = true,
     val generated: String = "",
 )
 

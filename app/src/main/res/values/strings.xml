@@ -129,4 +129,5 @@
     <string name="sos_race_at_station">Race %1$s, km %2$s, at aid station «%3$s».</string>
     <string name="sos_race_station_ahead">Race %1$s, km %2$s. Aid station «%3$s» %4$s km ahead.</string>
     <string name="sos_race_station_behind">Race %1$s, km %2$s. Aid station «%3$s» %4$s km behind.</string>
+    <string name="sos_emergency_112">Emergency number 112</string>
 </resources>

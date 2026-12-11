@@ -128,4 +128,5 @@
     <string name="sos_race_at_station">Αγώνας %1$s, χλμ %2$s, στον σταθμό «%3$s».</string>
     <string name="sos_race_station_ahead">Αγώνας %1$s, χλμ %2$s. Σταθμός «%3$s» %4$s χλμ μπροστά.</string>
     <string name="sos_race_station_behind">Αγώνας %1$s, χλμ %2$s. Σταθμός «%3$s» %4$s χλμ πίσω.</string>
+    <string name="sos_emergency_112">Αριθμός έκτακτης ανάγκης 112</string>
 </resources>

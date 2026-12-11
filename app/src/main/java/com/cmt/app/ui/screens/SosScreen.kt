@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cmt.app.R
+import com.cmt.app.data.api.Emergency
 import com.cmt.app.domain.RaceRoute
 import com.cmt.app.domain.RaceSpot
 import com.cmt.app.domain.Sos
@@ -142,28 +143,21 @@ fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
         ) {
             PositionCard(context, granted, loc, now, spotLine) { launcher.launch(LOCATION_PERMISSIONS) }
 
-            SosButton(Icons.Filled.Call, stringResource(R.string.sos_call_112), filled = true) {
-                context.startSafely(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Sos.EMERGENCY_NUMBER)))
-            }
-            SosButton(Icons.Filled.Email, stringResource(R.string.sos_sms_112), filled = false) {
-                context.sms(Sos.EMERGENCY_NUMBER, message)
-            }
-            Text(stringResource(R.string.sos_112_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-            Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.sos_organizer), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+            // The organizer first (they know the course and have people on it), then 112.
+            // The organizer can hide the 112 actions from the plugin; coordinates and share always stay.
+            val show112 = events.data?.sos112 ?: true
             if (organizer != null) {
-                val who = organizer.name.ifBlank { organizer.phone }
-                SosButton(Icons.Filled.Call, stringResource(R.string.sos_call_organizer, who), filled = true) {
-                    context.startSafely(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Sos.dialable(organizer.phone))))
-                }
-                if (organizer.name.isNotBlank()) {
-                    Text(organizer.phone, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                SosButton(Icons.Filled.Email, stringResource(R.string.sos_sms_organizer), filled = false) {
-                    context.sms(Sos.dialable(organizer.phone), message)
+                OrganizerSection(context, organizer, message)
+                if (show112) {
+                    Spacer(Modifier.height(4.dp))
+                    EmergencySection(context, message)
                 }
             } else {
+                if (show112) {
+                    EmergencySection(context, message)
+                    Spacer(Modifier.height(4.dp))
+                }
+                Text(stringResource(R.string.sos_organizer), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.sos_no_organizer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             SosButton(Icons.Filled.Share, stringResource(R.string.sos_share), filled = false) {
@@ -224,6 +218,33 @@ private fun PositionCard(context: Context, granted: Boolean, loc: Location?, now
             }
         }
     }
+}
+
+@Composable
+private fun OrganizerSection(context: Context, organizer: Emergency, message: String) {
+    Text(stringResource(R.string.sos_organizer), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+    val who = organizer.name.ifBlank { organizer.phone }
+    SosButton(Icons.Filled.Call, stringResource(R.string.sos_call_organizer, who), filled = true) {
+        context.startSafely(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Sos.dialable(organizer.phone))))
+    }
+    if (organizer.name.isNotBlank()) {
+        Text(organizer.phone, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    SosButton(Icons.Filled.Email, stringResource(R.string.sos_sms_organizer), filled = false) {
+        context.sms(Sos.dialable(organizer.phone), message)
+    }
+}
+
+@Composable
+private fun EmergencySection(context: Context, message: String) {
+    Text(stringResource(R.string.sos_emergency_112), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+    SosButton(Icons.Filled.Call, stringResource(R.string.sos_call_112), filled = true) {
+        context.startSafely(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Sos.EMERGENCY_NUMBER)))
+    }
+    SosButton(Icons.Filled.Email, stringResource(R.string.sos_sms_112), filled = false) {
+        context.sms(Sos.EMERGENCY_NUMBER, message)
+    }
+    Text(stringResource(R.string.sos_112_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** "Race CMT Ultra, km 23.4. Station «X»: 1.2 km ahead." */
