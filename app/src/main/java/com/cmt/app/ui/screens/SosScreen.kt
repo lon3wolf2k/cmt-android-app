@@ -1,0 +1,253 @@
+package com.cmt.app.ui.screens
+
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.location.Location
+import android.location.LocationManager
+import android.net.Uri
+import android.text.format.DateFormat
+import android.text.format.DateUtils
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.location.LocationManagerCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cmt.app.R
+import com.cmt.app.domain.Sos
+import com.cmt.app.ui.AppViewModel
+import com.cmt.app.ui.components.CmtTopBar
+import com.cmt.app.ui.components.LOCATION_PERMISSIONS
+import com.cmt.app.ui.components.LocationUpdates
+import com.cmt.app.ui.components.hasLocationPermission
+import kotlinx.coroutines.delay
+import java.util.Date
+
+val SosRed = Color(0xFFC62828)
+private val SosRedDark = Color(0xFF8E0000)
+
+/** A fix older than this is shown as "last known position". */
+private const val STALE_MS = 2 * 60 * 1000L
+
+/**
+ * Emergency screen: the runner's coordinates in large type (to read out over the phone),
+ * and buttons that hand over to the phone's own dialer, SMS or share apps. Intents only,
+ * so the app needs no call or SMS permission, and nothing is sent without the runner
+ * pressing send in the other app.
+ */
+@Composable
+fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val events by vm.events.collectAsStateWithLifecycle()
+    val organizer = events.data?.emergency?.takeIf { Sos.dialable(it.phone).length >= 3 }
+
+    var granted by remember { mutableStateOf(hasLocationPermission(context)) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
+        granted = res.values.any { it }
+    }
+    LaunchedEffect(Unit) { if (!granted) launcher.launch(LOCATION_PERMISSIONS) }
+
+    var location by remember { mutableStateOf<Location?>(null) }
+    if (granted) LocationUpdates { location = it }
+
+    // Ticks so "2 minutes ago" and the stale check stay current.
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(10_000)
+            now = System.currentTimeMillis()
+        }
+    }
+
+    val loc = location
+    val message = if (loc != null) {
+        stringResource(
+            R.string.sos_message,
+            Sos.coordinates(loc.latitude, loc.longitude),
+            Sos.degreesMinutes(loc.latitude, loc.longitude),
+            loc.accuracy.toInt(),
+            DateFormat.getTimeFormat(context).format(Date(loc.time)),
+            Sos.mapLink(loc.latitude, loc.longitude),
+        )
+    } else {
+        stringResource(R.string.sos_message_no_fix)
+    }
+
+    Scaffold(topBar = { CmtTopBar(stringResource(R.string.sos_title), onBack) }) { padding ->
+        Column(
+            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PositionCard(context, granted, loc, now) { launcher.launch(LOCATION_PERMISSIONS) }
+
+            SosButton(Icons.Filled.Call, stringResource(R.string.sos_call_112), filled = true) {
+                context.startSafely(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Sos.EMERGENCY_NUMBER)))
+            }
+            SosButton(Icons.Filled.Email, stringResource(R.string.sos_sms_112), filled = false) {
+                context.sms(Sos.EMERGENCY_NUMBER, message)
+            }
+            Text(stringResource(R.string.sos_112_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(R.string.sos_organizer), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+            if (organizer != null) {
+                val who = organizer.name.ifBlank { organizer.phone }
+                SosButton(Icons.Filled.Call, stringResource(R.string.sos_call_organizer, who), filled = true) {
+                    context.startSafely(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Sos.dialable(organizer.phone))))
+                }
+                if (organizer.name.isNotBlank()) {
+                    Text(organizer.phone, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                SosButton(Icons.Filled.Email, stringResource(R.string.sos_sms_organizer), filled = false) {
+                    context.sms(Sos.dialable(organizer.phone), message)
+                }
+            } else {
+                Text(stringResource(R.string.sos_no_organizer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            SosButton(Icons.Filled.Share, stringResource(R.string.sos_share), filled = false) {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message)
+                context.startSafely(Intent.createChooser(send, null))
+            }
+
+            Text(stringResource(R.string.sos_disclaimer_short), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun PositionCard(context: Context, granted: Boolean, loc: Location?, now: Long, onGrant: () -> Unit) {
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 1.dp) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.sos_your_position), fontWeight = FontWeight.Bold)
+            when {
+                !granted -> {
+                    Text(stringResource(R.string.sos_no_permission))
+                    OutlinedButton(onClick = onGrant) { Text(stringResource(R.string.grant_location)) }
+                }
+                loc == null -> {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Text(stringResource(R.string.sos_waiting_fix))
+                    }
+                    if (!isLocationEnabled(context)) {
+                        Text(stringResource(R.string.sos_location_off), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+                else -> {
+                    Text(
+                        Sos.coordinates(loc.latitude, loc.longitude),
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 24.sp,
+                    )
+                    Text(Sos.degreesMinutes(loc.latitude, loc.longitude), fontFamily = FontFamily.Monospace)
+                    val ago = DateUtils.getRelativeTimeSpanString(loc.time, now, DateUtils.SECOND_IN_MILLIS).toString()
+                    Text(
+                        stringResource(R.string.sos_accuracy, loc.accuracy.toInt(), ago),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (now - loc.time > STALE_MS) {
+                        Text(stringResource(R.string.sos_old_fix, ago), color = MaterialTheme.colorScheme.error)
+                    }
+                    val copied = stringResource(R.string.sos_copied)
+                    TextButton(onClick = {
+                        val clip = context.getSystemService(ClipboardManager::class.java)
+                        clip?.setPrimaryClip(ClipData.newPlainText("SOS", Sos.coordinates(loc.latitude, loc.longitude)))
+                        Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+                    }) { Text(stringResource(R.string.sos_copy)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SosButton(icon: ImageVector, label: String, filled: Boolean, onClick: () -> Unit) {
+    val mod = Modifier.fillMaxWidth().height(56.dp)
+    if (filled) {
+        Button(
+            onClick = onClick,
+            modifier = mod,
+            colors = ButtonDefaults.buttonColors(containerColor = SosRed, contentColor = Color.White),
+        ) { ButtonContent(icon, label) }
+    } else {
+        OutlinedButton(
+            onClick = onClick,
+            modifier = mod,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = SosRedDark),
+        ) { ButtonContent(icon, label) }
+    }
+}
+
+@Composable
+private fun ButtonContent(icon: ImageVector, label: String) {
+    Icon(icon, contentDescription = null)
+    Spacer(Modifier.width(10.dp))
+    Text(label, fontWeight = FontWeight.Bold, maxLines = 2)
+}
+
+private fun Context.sms(number: String, body: String) {
+    startSafely(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$number")).putExtra("sms_body", body))
+}
+
+private fun Context.startSafely(intent: Intent) {
+    try {
+        startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        // No dialer or SMS app (a tablet, for example): nothing to hand over to.
+        Toast.makeText(this, getString(R.string.sos_no_app), Toast.LENGTH_LONG).show()
+    }
+}
+
+private fun isLocationEnabled(context: Context): Boolean {
+    val lm = context.getSystemService(LocationManager::class.java) ?: return true
+    return LocationManagerCompat.isLocationEnabled(lm)
+}
