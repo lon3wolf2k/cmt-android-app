@@ -1,6 +1,16 @@
 package com.cmt.app.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -10,6 +20,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.cmt.app.data.AppContainer
+import com.cmt.app.ui.components.OfflineBanner
+import com.cmt.app.ui.components.rememberOnline
 import com.cmt.app.ui.screens.EventScreen
 import com.cmt.app.ui.screens.EventsScreen
 import com.cmt.app.ui.screens.MapScreen
@@ -40,6 +52,27 @@ fun CmtNavHost(container: AppContainer) {
         navArgument("raceId") { type = NavType.LongType },
     )
 
+    val online = rememberOnline()
+    val events by vm.events.collectAsStateWithLifecycle()
+
+    // Without internet a thin strip sits above every screen; it takes the status
+    // bar space, so the screens below must not add it again.
+    Column(Modifier.fillMaxSize()) {
+        if (!online) {
+            OfflineBanner(events.lastSync, Modifier.windowInsetsPadding(WindowInsets.statusBars))
+        }
+        Box(if (!online) Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars) else Modifier.weight(1f)) {
+            AppNav(vm, nav, ids)
+        }
+    }
+}
+
+@Composable
+private fun AppNav(
+    vm: AppViewModel,
+    nav: androidx.navigation.NavHostController,
+    ids: List<androidx.navigation.NamedNavArgument>,
+) {
     NavHost(navController = nav, startDestination = Routes.EVENTS) {
         composable(Routes.EVENTS) {
             EventsScreen(

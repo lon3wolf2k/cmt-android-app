@@ -130,4 +130,13 @@
     <string name="sos_race_station_ahead">Race %1$s, km %2$s. Aid station «%3$s» %4$s km ahead.</string>
     <string name="sos_race_station_behind">Race %1$s, km %2$s. Aid station «%3$s» %4$s km behind.</string>
     <string name="sos_emergency_112">Emergency number 112</string>
+    <string name="offline_banner">No connection</string>
+    <string name="offline_banner_since">No connection · data from %1$s</string>
+    <string name="sos_offline_note">No internet: calls and SMS still go through the mobile network.</string>
+    <string name="map_no_basemap">No connection: the map background may not load. The route and your position still show.</string>
+    <string name="map_no_basemap_download">No connection: the map background may not load. Download the offline map in Settings. The route and your position still show.</string>
+    <string name="gps_off">GPS is off</string>
+    <string name="gps_off_text">Turn on location to see where you are on the route.</string>
+    <string name="gps_turn_on">Turn on</string>
+    <string name="open_app_settings">App settings</string>
 </resources>

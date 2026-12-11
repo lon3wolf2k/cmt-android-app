@@ -57,6 +57,10 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cmt.app.BuildConfig
 import com.cmt.app.R
+import com.cmt.app.ui.components.AppSettingsButton
+import com.cmt.app.ui.components.GpsOffCard
+import com.cmt.app.ui.components.rememberLocationEnabled
+import com.cmt.app.ui.components.rememberOnline
 import com.cmt.app.ui.components.LocationUpdates
 import com.cmt.app.ui.components.hasLocationPermission
 import com.cmt.app.domain.FinishPredictor
@@ -164,6 +168,8 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
     var style by remember { mutableStateOf<Style?>(null) }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     val offline = vm.isOfflineMapReady()
+    val online = rememberOnline()
+    val gpsOn = rememberLocationEnabled()
     val offlineState by vm.offlineMap.collectAsStateWithLifecycle()
     val offerMap = events.data?.offlineMap
 
@@ -262,7 +268,19 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
                             Button(onClick = {
                                 launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                             }) { Text(stringResource(R.string.grant_location)) }
+                            AppSettingsButton()
                         }
+                    }
+                } else if (!gpsOn) {
+                    GpsOffCard()
+                }
+                if (!online && !offline) {
+                    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface) {
+                        Text(
+                            stringResource(if (offerMap != null) R.string.map_no_basemap_download else R.string.map_no_basemap),
+                            Modifier.padding(12.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
                     }
                 }
             }
