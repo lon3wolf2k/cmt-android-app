@@ -1,4 +1,85 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CMT</string>
+    <string name="races_title">Races</string>
+    <string name="tab_upcoming">Upcoming</string>
+    <string name="tab_past">Past</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="refresh">Refresh</string>
+    <string name="no_events">No events to show yet.</string>
+    <string name="loading">Loading…</string>
+    <string name="error_offline">Could not reach the site. Showing saved data.</string>
+    <string name="error_no_data">Could not reach the site and nothing is saved yet. Check your connection and try again.</string>
+    <string name="error_old_plugin">The site does not offer the app data yet (Race Series Manager 1.31 or newer is needed).</string>
+    <string name="last_sync">Synced %1$s</string>
+    <string name="never_synced">Not synced yet</string>
+    <string name="in_days">in %1$d days</string>
+    <string name="today">today</string>
+    <string name="races_count">%1$d races</string>
+
+    <string name="section_races">Races</string>
+    <string name="section_info">Info</string>
+    <string name="section_announcement">Announcement</string>
+    <string name="section_rules">Rules</string>
+    <string name="section_schedule">Schedule</string>
+    <string name="section_access">Access</string>
+    <string name="section_travel">Travel</string>
+    <string name="section_contact">Contact</string>
+    <string name="registration">Registration</string>
+    <string name="participants">Participants</string>
+    <string name="live_timing">Live timing</string>
+    <string name="gallery">Gallery</string>
+    <string name="results">Results</string>
+    <string name="open_website">Open on the website</string>
+
+    <string name="km">km</string>
+    <string name="m_ascent">m D+</string>
+    <string name="cutoff_hours">h cut-off</string>
+    <string name="start">Start</string>
+    <string name="finish">Finish</string>
+    <string name="aid_stations">Aid stations</string>
+    <string name="station">Station</string>
+    <string name="cutoff">Cut-off</string>
+    <string name="status_scheduled">Scheduled</string>
+    <string name="status_postponed">Postponed</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="status_sold_out">Sold out</string>
+    <string name="route_gpx">Route (GPX)</string>
+    <string name="gpx_saved">Saved · %1$s</string>
+    <string name="gpx_not_saved">Not saved yet</string>
+    <string name="gpx_missing">No GPX on the site yet</string>
+    <string name="download_gpx">Download route</string>
+    <string name="show_live_position">Show my live position</string>
+
+    <string name="map_on_route">On the route · GPS ±%1$d m</string>
+    <string name="map_off_route">Off route · %1$d m away</string>
+    <string name="map_waiting_gps">Waiting for GPS…</string>
+    <string name="km_done">km done</string>
+    <string name="km_left">km left</string>
+    <string name="km_to_station">km to station</string>
+    <string name="next_station">Next: %1$s</string>
+    <string name="next_station_cutoff">Next: %1$s · cut-off %2$s</string>
+    <string name="center_on_me">Center on my position</string>
+    <string name="location_rationale">The map needs your location to show where you are on the route. It stays on your phone and is never sent anywhere.</string>
+    <string name="grant_location">Allow location</string>
+    <string name="map_offline_badge">Offline map</string>
+    <string name="map_attribution">© OpenStreetMap contributors</string>
+
+    <string name="language">Language</string>
+    <string name="language_hint">Content comes from the matching translation on the site.</string>
+    <string name="lang_system">Phone language</string>
+    <string name="offline">Saved for offline</string>
+    <string name="offline_map">Corfu map (offline)</string>
+    <string name="offline_map_none">Not offered by the site yet</string>
+    <string name="offline_map_download">Download %1$s</string>
+    <string name="offline_map_ready">Saved · version %1$d</string>
+    <string name="offline_map_update">Update available · %1$s</string>
+    <string name="offline_map_failed">Download failed. Try again on Wi-Fi.</string>
+    <string name="downloading">Downloading… %1$d%%</string>
+    <string name="sync_now">Sync now</string>
+    <string name="location">Location</string>
+    <string name="location_privacy">Used only while the live map is open. Never sent to a server.</string>
+    <string name="about">Map data © OpenStreetMap contributors · Online map: OpenFreeMap</string>
+    <string name="up_to_date">Up to date</string>
 </resources>

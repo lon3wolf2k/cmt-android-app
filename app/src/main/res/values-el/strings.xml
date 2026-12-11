@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="races_title">Αγώνες</string>
+    <string name="tab_upcoming">Επερχόμενοι</string>
+    <string name="tab_past">Παλαιότεροι</string>
+    <string name="settings">Ρυθμίσεις</string>
+    <string name="back">Πίσω</string>
+    <string name="refresh">Ανανέωση</string>
+    <string name="no_events">Δεν υπάρχουν ακόμα αγώνες.</string>
+    <string name="loading">Φόρτωση…</string>
+    <string name="error_offline">Δεν βρέθηκε σύνδεση με το site. Εμφανίζονται τα αποθηκευμένα.</string>
+    <string name="error_no_data">Δεν βρέθηκε σύνδεση με το site και δεν υπάρχει τίποτα αποθηκευμένο. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</string>
+    <string name="error_old_plugin">Το site δεν δίνει ακόμα τα δεδομένα της εφαρμογής (χρειάζεται Race Series Manager 1.31 ή νεότερο).</string>
+    <string name="last_sync">Συγχρονίστηκε %1$s</string>
+    <string name="never_synced">Δεν έχει γίνει συγχρονισμός</string>
+    <string name="in_days">σε %1$d μέρες</string>
+    <string name="today">σήμερα</string>
+    <string name="races_count">%1$d αγώνες</string>
+
+    <string name="section_races">Αγώνες</string>
+    <string name="section_info">Πληροφορίες</string>
+    <string name="section_announcement">Προκήρυξη</string>
+    <string name="section_rules">Κανονισμοί</string>
+    <string name="section_schedule">Πρόγραμμα</string>
+    <string name="section_access">Πρόσβαση</string>
+    <string name="section_travel">Ταξίδι</string>
+    <string name="section_contact">Επικοινωνία</string>
+    <string name="registration">Εγγραφή</string>
+    <string name="participants">Συμμετοχές</string>
+    <string name="live_timing">Live timing</string>
+    <string name="gallery">Φωτογραφίες</string>
+    <string name="results">Αποτελέσματα</string>
+    <string name="open_website">Άνοιγμα στο site</string>
+
+    <string name="km">km</string>
+    <string name="m_ascent">m D+</string>
+    <string name="cutoff_hours">ώρες όριο</string>
+    <string name="start">Εκκίνηση</string>
+    <string name="finish">Τερματισμός</string>
+    <string name="aid_stations">Σταθμοί ανεφοδιασμού</string>
+    <string name="station">Σταθμός</string>
+    <string name="cutoff">Cut-off</string>
+    <string name="status_scheduled">Προγραμματισμένος</string>
+    <string name="status_postponed">Αναβλήθηκε</string>
+    <string name="status_cancelled">Ακυρώθηκε</string>
+    <string name="status_sold_out">Sold out</string>
+    <string name="route_gpx">Διαδρομή GPX</string>
+    <string name="gpx_saved">Αποθηκευμένη · %1$s</string>
+    <string name="gpx_not_saved">Δεν έχει αποθηκευτεί</string>
+    <string name="gpx_missing">Δεν υπάρχει ακόμα GPX στο site</string>
+    <string name="download_gpx">Λήψη διαδρομής</string>
+    <string name="show_live_position">Δείξε μου live τη θέση μου</string>
+
+    <string name="map_on_route">Πάνω στη διαδρομή · GPS ±%1$d m</string>
+    <string name="map_off_route">Εκτός διαδρομής · %1$d m μακριά</string>
+    <string name="map_waiting_gps">Αναμονή για GPS…</string>
+    <string name="km_done">km διανύθηκαν</string>
+    <string name="km_left">km απομένουν</string>
+    <string name="km_to_station">km ως σταθμό</string>
+    <string name="next_station">Επόμενος: %1$s</string>
+    <string name="next_station_cutoff">Επόμενος: %1$s · cut-off %2$s</string>
+    <string name="center_on_me">Κέντρο στη θέση μου</string>
+    <string name="location_rationale">Ο χάρτης χρειάζεται την τοποθεσία σου για να δείξει πού βρίσκεσαι στη διαδρομή. Μένει στο κινητό σου και δεν στέλνεται πουθενά.</string>
+    <string name="grant_location">Να επιτραπεί η τοποθεσία</string>
+    <string name="map_offline_badge">Offline χάρτης</string>
+    <string name="map_attribution">© OpenStreetMap contributors</string>
+
+    <string name="language">Γλώσσα</string>
+    <string name="language_hint">Το περιεχόμενο έρχεται από την αντίστοιχη μετάφραση του site.</string>
+    <string name="lang_system">Γλώσσα κινητού</string>
+    <string name="offline">Αποθηκευμένα για offline</string>
+    <string name="offline_map">Χάρτης Κέρκυρας (offline)</string>
+    <string name="offline_map_none">Δεν τον δίνει ακόμα το site</string>
+    <string name="offline_map_download">Λήψη %1$s</string>
+    <string name="offline_map_ready">Αποθηκευμένος · έκδοση %1$d</string>
+    <string name="offline_map_update">Υπάρχει νέα έκδοση · %1$s</string>
+    <string name="offline_map_failed">Η λήψη απέτυχε. Δοκίμασε ξανά με Wi-Fi.</string>
+    <string name="downloading">Λήψη… %1$d%%</string>
+    <string name="sync_now">Συγχρονισμός τώρα</string>
+    <string name="location">Τοποθεσία</string>
+    <string name="location_privacy">Χρησιμοποιείται μόνο όσο είναι ανοιχτός ο live χάρτης. Δεν στέλνεται ποτέ σε server.</string>
+    <string name="about">Δεδομένα χάρτη © OpenStreetMap contributors · Online χάρτης: OpenFreeMap</string>
+    <string name="up_to_date">Ενημερωμένο</string>
+</resources>

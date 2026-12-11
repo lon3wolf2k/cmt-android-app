@@ -1,0 +1,94 @@
+package com.cmt.app.domain
+
+import kotlin.math.cos
+
+/** Where the runner is relative to the route. */
+data class RouteProgress(
+    /** Distance along the route to the nearest point on it, in km. */
+    val kmDone: Double,
+    val kmTotal: Double,
+    /** Straight-line distance from the runner to the route, in metres. */
+    val offRouteM: Double,
+    /** The nearest point on the route. */
+    val snapped: TrackPoint,
+) {
+    val kmLeft: Double get() = (kmTotal - kmDone).coerceAtLeast(0.0)
+    val fraction: Float get() = if (kmTotal <= 0.0) 0f else (kmDone / kmTotal).toFloat().coerceIn(0f, 1f)
+    fun isOffRoute(limitM: Double = OFF_ROUTE_LIMIT_M) = offRouteM > limitM
+
+    companion object {
+        const val OFF_ROUTE_LIMIT_M = 50.0
+    }
+}
+
+/** An aid station on the route, as the API gives it (km may be missing). */
+data class Station(val name: String, val km: Double?, val cutoff: String)
+
+/**
+ * Snaps a GPS position to the nearest segment of the route.
+ *
+ * Routes that pass the same place twice (loops, out-and-back) are handled by
+ * preferring the match closest to the last known progress when two segments
+ * are about equally near, so the km do not jump back and forth.
+ */
+class RouteMatcher(private val track: Track) {
+    private var lastKm: Double? = null
+
+    fun locate(lat: Double, lon: Double): RouteProgress? {
+        val pts = track.points
+        if (pts.isEmpty()) return null
+        if (pts.size == 1) {
+            val d = haversineKm(lat, lon, pts[0].lat, pts[0].lon) * 1000
+            return RouteProgress(0.0, 0.0, d, pts[0])
+        }
+
+        data class Candidate(val distM: Double, val km: Double, val point: TrackPoint)
+
+        val cands = ArrayList<Candidate>(pts.size - 1)
+        for (i in 0 until pts.size - 1) {
+            val a = pts[i]
+            val b = pts[i + 1]
+            // Local flat projection around the runner: precise enough for a few km.
+            val kx = 111.320 * cos(Math.toRadians(lat))
+            val ky = 110.574
+            val ax = (a.lon - lon) * kx
+            val ay = (a.lat - lat) * ky
+            val bx = (b.lon - lon) * kx
+            val by = (b.lat - lat) * ky
+            val dx = bx - ax
+            val dy = by - ay
+            val len2 = dx * dx + dy * dy
+            val t = if (len2 == 0.0) 0.0 else (-(ax * dx + ay * dy) / len2).coerceIn(0.0, 1.0)
+            val px = ax + t * dx
+            val py = ay + t * dy
+            val distKm = kotlin.math.sqrt(px * px + py * py)
+            val segKm = track.cumulativeKm[i + 1] - track.cumulativeKm[i]
+            val km = track.cumulativeKm[i] + t * segKm
+            val ele = if (a.ele != null && b.ele != null) a.ele + t * (b.ele - a.ele) else a.ele ?: b.ele
+            val point = TrackPoint(a.lat + t * (b.lat - a.lat), a.lon + t * (b.lon - a.lon), ele)
+            cands += Candidate(distKm * 1000, km, point)
+        }
+
+        val best = cands.minBy { it.distM }
+        val previous = lastKm
+        val chosen = if (previous == null) {
+            best
+        } else {
+            // Among candidates within 30 m of the best, take the one nearest the last progress.
+            cands.filter { it.distM <= best.distM + 30.0 }.minBy { kotlin.math.abs(it.km - previous) }
+        }
+        lastKm = chosen.km
+        return RouteProgress(chosen.km, track.totalKm, chosen.distM, chosen.point)
+    }
+
+    fun reset() {
+        lastKm = null
+    }
+}
+
+/** The first station still ahead of [kmDone], with its distance in km. */
+fun nextStation(stations: List<Station>, kmDone: Double): Pair<Station, Double>? =
+    stations
+        .filter { it.km != null && it.km > kmDone + 0.05 }
+        .minByOrNull { it.km!! }
+        ?.let { it to (it.km!! - kmDone) }

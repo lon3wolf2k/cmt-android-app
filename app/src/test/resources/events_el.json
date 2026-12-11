@@ -1,0 +1,67 @@
+{
+  "api_version": 1,
+  "lang": "el",
+  "languages": ["en", "el"],
+  "when": "upcoming",
+  "timezone": "Europe/Athens",
+  "modified": "2026-12-11T10:00:00Z",
+  "count": 1,
+  "events": [
+    {
+      "id": 6231,
+      "lang": "el",
+      "translations": {"en": 6230, "el": 6231},
+      "title": "Corfu Mountain Trail",
+      "slug": "corfu-mountain-trail-el",
+      "url": "https://corfumountaintrail.com/el/events/corfu-mountain-trail-el/",
+      "excerpt": "",
+      "start_date": "2027-05-08",
+      "end_date": "2027-05-09",
+      "time": "",
+      "date_label": "8–9 Μαΐου 2027",
+      "is_past": false,
+      "image": "",
+      "logo": "",
+      "links": {"registration": "https://example.org/reg", "participants": "", "live": "", "gallery": "", "results": ""},
+      "sections": {"info": "", "announcement": "", "rules": "", "schedule": "<p>Σάββατο</p>", "access": "", "travel": "", "contact": ""},
+      "races": [
+        {
+          "id": 6237,
+          "lang": "el",
+          "translations": {"en": 6236},
+          "title": "CMT Ultra",
+          "slug": "cmt-ultra-2",
+          "url": "https://corfumountaintrail.com/el/races/cmt-ultra-2/",
+          "excerpt": "",
+          "status": "scheduled",
+          "date": "2027-05-08",
+          "start_time": "",
+          "start": "",
+          "distance_km": 103,
+          "elevation_gain_m": 4200,
+          "cutoff_hours": null,
+          "raw": {"distance": "103 km", "elevation": "4200"},
+          "start_location": {"name": "Ύψος", "link": ""},
+          "finish_location": {"name": "", "link": ""},
+          "registration_url": "",
+          "itra_url": "",
+          "image": "",
+          "aid_stations": [
+            {"name": "Σταθμός 1", "km": 12.5, "dplus": null, "dminus": null, "cutoff": "", "raw": {"km": "12,5", "dplus": "", "dminus": ""}},
+            {"name": "Σταθμός 2", "km": 25, "dplus": 900, "dminus": 400, "cutoff": "12:00", "raw": {"km": "25", "dplus": "900", "dminus": "400"}}
+          ],
+          "gpx": {"url": "https://corfumountaintrail.com/wp-content/uploads/2025/12/CORFU-MOUNTAIN-TRAIL-ULTRA-2026.gpx", "modified": "2025-12-01T10:00:00Z", "size": 123456},
+          "modified": "2026-12-10T09:00:00Z"
+        }
+      ],
+      "modified": "2026-12-10T09:00:00Z"
+    }
+  ],
+  "offline_map": {
+    "url": "https://corfumountaintrail.com/wp-content/uploads/rsm-offline-map/corfu.pmtiles",
+    "version": 3, "size": 31457280, "sha256": "abc", "uploaded": "2026-12-11T10:00:00Z",
+    "format": "pmtiles", "tile_type": "mvt", "min_zoom": 0, "max_zoom": 14,
+    "bounds": [19.6, 39.35, 20.15, 39.85], "center": [19.9, 39.6, 11]
+  },
+  "generated": "2026-12-11T12:00:00Z"
+}
