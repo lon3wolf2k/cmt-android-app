@@ -8,8 +8,10 @@ import com.cmt.app.data.api.CmtApi
 import com.cmt.app.data.api.EventsResponse
 import com.cmt.app.data.api.Fetch
 import com.cmt.app.data.api.OfflineMap
+import com.cmt.app.data.api.SosConfig
 import com.cmt.app.domain.GpxParser
 import com.cmt.app.domain.Track
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -160,9 +162,44 @@ class OfflineMapStore(context: Context, private val api: CmtApi) {
 }
 
 /** Single place that builds the app's long-lived objects. */
+/**
+ * The SOS switches from rsm/v1/app/config, saved so they hold offline too.
+ * One copy for all languages. Null until the site has answered once with a
+ * plugin that has the endpoint; then the events response is used instead.
+ */
+class SosConfigStore(context: Context, private val api: CmtApi) {
+    private val file = File(context.filesDir, "sos_config.json")
+    private val _state = MutableStateFlow(load())
+    val state: StateFlow<SosConfig?> = _state.asStateFlow()
+
+    private fun load(): SosConfig? = file.takeIf { it.exists() }?.let { f ->
+        runCatching { ApiJson.decodeFromString(SosConfig.serializer(), f.readText()) }.getOrNull()
+    }
+
+    suspend fun refresh() {
+        try {
+            val body = api.config()
+            if (body == null) {
+                // Older plugin: forget any saved copy so the events response decides.
+                withContext(Dispatchers.IO) { file.delete() }
+                _state.value = null
+                return
+            }
+            val cfg = withContext(Dispatchers.Default) { ApiJson.decodeFromString(SosConfig.serializer(), body) }
+            withContext(Dispatchers.IO) { file.writeText(body) }
+            _state.value = cfg
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Offline or a bad answer: keep the last known switches.
+        }
+    }
+}
+
 class AppContainer(context: Context) {
     val api = CmtApi()
     val events = EventsRepository(context, api)
+    val sosConfig = SosConfigStore(context, api)
     val gpx = GpxStore(context, api)
     val offlineMap = OfflineMapStore(context, api)
 }

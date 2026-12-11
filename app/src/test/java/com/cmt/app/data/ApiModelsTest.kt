@@ -2,6 +2,8 @@ package com.cmt.app.data
 
 import com.cmt.app.data.api.ApiJson
 import com.cmt.app.data.api.EventsResponse
+import com.cmt.app.data.api.SosConfig
+import com.cmt.app.data.api.sosConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -58,5 +60,25 @@ class ApiModelsTest {
         assertEquals("Race office", r.emergency!!.name)
         assertEquals(false, r.sosEnabled)
         assertEquals(false, r.sos112)
+    }
+
+    @Test
+    fun parsesSosConfigEndpoint() {
+        val c = ApiJson.decodeFromString(
+            SosConfig.serializer(),
+            """{"emergency":{"phone":"+30 694","name":"Office"},"sos_enabled":false,"sos_112":true,"generated":"2026-12-11T18:57:59Z"}""",
+        )
+        assertEquals(false, c.sosEnabled)
+        assertEquals(true, c.sos112)
+        assertEquals("Office", c.emergency!!.name)
+        val off = ApiJson.decodeFromString(SosConfig.serializer(), """{"emergency":null,"sos_enabled":true,"sos_112":false}""")
+        assertNull(off.emergency)
+        assertEquals(false, off.sos112)
+    }
+
+    @Test
+    fun eventsResponseFallsBackToSameSwitches() {
+        val r = ApiJson.decodeFromString(EventsResponse.serializer(), """{"events":[],"sos_enabled":false,"sos_112":false}""")
+        assertEquals(SosConfig(null, false, false), r.sosConfig)
     }
 }

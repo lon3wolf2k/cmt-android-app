@@ -92,7 +92,8 @@ private const val STALE_MS = 2 * 60 * 1000L
 fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
     val context = LocalContext.current
     val events by vm.events.collectAsStateWithLifecycle()
-    val organizer = events.data?.emergency?.takeIf { Sos.dialable(it.phone).length >= 3 }
+    val sos by vm.sos.collectAsStateWithLifecycle()
+    val organizer = sos.emergency?.takeIf { Sos.dialable(it.phone).length >= 3 }
 
     var granted by remember { mutableStateOf(hasLocationPermission(context)) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
@@ -145,7 +146,7 @@ fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
 
             // The organizer first (they know the course and have people on it), then 112.
             // The organizer can hide the 112 actions from the plugin; coordinates and share always stay.
-            val show112 = events.data?.sos112 ?: true
+            val show112 = sos.sos112
             if (organizer != null) {
                 OrganizerSection(context, organizer, message)
                 if (show112) {

@@ -29,13 +29,30 @@ class CmtApi(
     /** GET /wp-json/rsm/v1/app/events, sending the ETag of the copy we already have. */
     suspend fun events(lang: String, etag: String?): Fetch<String> = withContext(Dispatchers.IO) {
         val url = "$siteUrl/wp-json/rsm/v1/app/events?when=all&lang=$lang"
-        val req = Request.Builder().url(url).apply {
+        val req = Request.Builder().url(url).header("Cache-Control", "no-cache").apply {
             if (!etag.isNullOrBlank()) header("If-None-Match", etag)
         }.build()
         client.newCall(req).execute().use { res ->
             when {
                 res.code == 304 -> Fetch.NotModified
                 res.isSuccessful -> Fetch.Fresh(res.body!!.string(), res.header("ETag"))
+                else -> throw ApiException(res.code, "HTTP ${res.code} for $url")
+            }
+        }
+    }
+
+    /**
+     * GET /wp-json/rsm/v1/app/config: the SOS switches, fresh from the site.
+     * The time in the address keeps any page cache on the way from answering
+     * with an old copy. Null when the plugin is older than 1.35 (404).
+     */
+    suspend fun config(): String? = withContext(Dispatchers.IO) {
+        val url = "$siteUrl/wp-json/rsm/v1/app/config?t=${System.currentTimeMillis()}"
+        val req = Request.Builder().url(url).header("Cache-Control", "no-cache").build()
+        client.newCall(req).execute().use { res ->
+            when {
+                res.code == 404 -> null
+                res.isSuccessful -> res.body!!.string()
                 else -> throw ApiException(res.code, "HTTP ${res.code} for $url")
             }
         }
