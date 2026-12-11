@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CMT</string>
+    <string name="app_name">Corfu Mountain Trail</string>
     <string name="races_title">Races</string>
     <string name="tab_upcoming">Upcoming</string>
     <string name="tab_past">Past</string>

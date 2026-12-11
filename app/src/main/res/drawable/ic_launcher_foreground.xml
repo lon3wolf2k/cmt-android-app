@@ -1,19 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Trail runner over a Corfu mountain ridge (original artwork). Safe zone: 66dp circle in the centre. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M54,16a38,38 0 1,0 0,76a38,38 0 1,0 0,-76z"/>
+        android:fillColor="#2E5141"
+        android:pathData="M0,108 L0,96 L40,52 L50,62 L66,40 L108,100 L108,108 Z" />
     <path
-        android:fillColor="#6750A4"
-        android:pathData="M54,28a26,26 0 1,0 0,52a26,26 0 1,0 0,-52z"/>
+        android:fillColor="#C9D6CB"
+        android:pathData="M66,40 L59.5,49 L63,47.5 L66,50 L69,47 L72.5,48.5 Z" />
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M46,46h24v6H46z"/>
+        android:fillColor="#C9D6CB"
+        android:pathData="M40,52 L35.5,57.5 L38.5,56.5 L41,58.5 L43.5,55.5 Z" />
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M46,56h16v6H46z"/>
+        android:strokeColor="#E8742A"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M10,86 Q50,66 98,78" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M60.5,30.5 a4.5,4.5 0 1,0 0.01,0 Z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M58,41 L51,56" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M56.5,44 L49,47 L45.5,53" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M56.5,44 L63,49.5 L69.5,46" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M51,56 L60,62 L58,71" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M51,56 L46,64.5 L37.5,65" />
 </vector>
