@@ -14,7 +14,8 @@ Maps are free and need no key or account: [MapLibre Native](https://maplibre.org
 
 ## Build
 
-- Android Studio (recent stable), JDK 17. Open the project folder; Gradle 8.14.3 comes with the wrapper.
+- Android Studio (recent stable). Open the project folder; Gradle 8.14.3 comes with the wrapper.
+- Gradle 8.14.3 cannot run on JDK 25. `gradle/gradle-daemon-jvm.properties` asks Gradle to run on JDK 21 and to download it if none is installed. If Android Studio still says "incompatible with Gradle JVM 25", set **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK** to `jbr-21` (or any JDK 17–24), run `gradlew --stop`, and sync again. Also check that the `JAVA_HOME` environment variable does not point to JDK 25.
 - `compileSdk` / `targetSdk` 36 (Google Play requires API 36 for new apps and updates since 31 Aug 2026), `minSdk` 26.
 - `./gradlew testDebugUnitTest` runs the unit tests (GPX parsing, route matching, API models, offline style).
 - `./gradlew assembleDebug` builds `app/build/outputs/apk/debug/app-debug.apk`.
