@@ -45,6 +45,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,7 +61,12 @@ import androidx.compose.ui.unit.sp
 import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cmt.app.R
+import com.cmt.app.domain.RaceRoute
+import com.cmt.app.domain.RaceSpot
 import com.cmt.app.domain.Sos
+import com.cmt.app.domain.Station
+import com.cmt.app.domain.locateOnRoutes
+import com.cmt.app.ui.components.formatKm
 import com.cmt.app.ui.AppViewModel
 import com.cmt.app.ui.components.CmtTopBar
 import com.cmt.app.ui.components.LOCATION_PERMISSIONS
@@ -105,7 +111,18 @@ fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
         }
     }
 
+    // Routes of upcoming races saved on the phone, to say where on the race the runner is.
+    val routes by produceState(emptyList<RaceRoute>(), events.data) {
+        value = events.data?.events.orEmpty().filter { !it.isPast }.flatMap { it.races }.mapNotNull { race ->
+            vm.track(race.id)?.takeIf { it.points.size >= 2 }?.let { track ->
+                RaceRoute(race.title, track, race.aidStations.map { Station(it.name, it.km, it.cutoff) })
+            }
+        }
+    }
+
     val loc = location
+    val spot = remember(loc, routes) { loc?.let { locateOnRoutes(routes, it.latitude, it.longitude) } }
+    val spotLine = spot?.let { raceLine(it) }
     val message = if (loc != null) {
         stringResource(
             R.string.sos_message,
@@ -113,7 +130,7 @@ fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
             Sos.coordinates(loc.latitude, loc.longitude),
             loc.accuracy.toInt(),
             DateFormat.getTimeFormat(context).format(Date(loc.time)),
-        )
+        ) + (spotLine?.let { "\n$it" } ?: "")
     } else {
         stringResource(R.string.sos_message_no_fix)
     }
@@ -123,7 +140,7 @@ fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PositionCard(context, granted, loc, now) { launcher.launch(LOCATION_PERMISSIONS) }
+            PositionCard(context, granted, loc, now, spotLine) { launcher.launch(LOCATION_PERMISSIONS) }
 
             SosButton(Icons.Filled.Call, stringResource(R.string.sos_call_112), filled = true) {
                 context.startSafely(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Sos.EMERGENCY_NUMBER)))
@@ -160,7 +177,7 @@ fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-private fun PositionCard(context: Context, granted: Boolean, loc: Location?, now: Long, onGrant: () -> Unit) {
+private fun PositionCard(context: Context, granted: Boolean, loc: Location?, now: Long, spotLine: String?, onGrant: () -> Unit) {
     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 1.dp) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.sos_your_position), fontWeight = FontWeight.Bold)
@@ -187,6 +204,7 @@ private fun PositionCard(context: Context, granted: Boolean, loc: Location?, now
                         fontSize = 24.sp,
                     )
                     Text(Sos.degreesMinutes(loc.latitude, loc.longitude), fontFamily = FontFamily.Monospace)
+                    spotLine?.let { Text(it, fontWeight = FontWeight.SemiBold) }
                     val ago = DateUtils.getRelativeTimeSpanString(loc.time, now, DateUtils.SECOND_IN_MILLIS).toString()
                     Text(
                         stringResource(R.string.sos_accuracy, loc.accuracy.toInt(), ago),
@@ -204,6 +222,24 @@ private fun PositionCard(context: Context, granted: Boolean, loc: Location?, now
                     }) { Text(stringResource(R.string.sos_copy)) }
                 }
             }
+        }
+    }
+}
+
+/** "Race CMT Ultra, km 23.4. Station «X»: 1.2 km ahead." */
+@Composable
+private fun raceLine(spot: RaceSpot): String {
+    val km = formatKm(Math.round(spot.kmDone * 10) / 10.0)
+    val st = spot.station
+    val d = spot.toStationKm
+    return if (st == null || d == null) {
+        stringResource(R.string.sos_race_km, spot.title, km)
+    } else {
+        val dist = formatKm(Math.round(kotlin.math.abs(d) * 10) / 10.0)
+        when {
+            kotlin.math.abs(d) < 0.1 -> stringResource(R.string.sos_race_at_station, spot.title, km, st.name)
+            d > 0 -> stringResource(R.string.sos_race_station_ahead, spot.title, km, st.name, dist)
+            else -> stringResource(R.string.sos_race_station_behind, spot.title, km, st.name, dist)
         }
     }
 }

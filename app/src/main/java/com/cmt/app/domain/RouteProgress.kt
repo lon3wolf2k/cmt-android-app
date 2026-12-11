@@ -93,6 +93,31 @@ fun nextStation(stations: List<Station>, kmDone: Double): Pair<Station, Double>?
         .minByOrNull { it.km!! }
         ?.let { it to (it.km!! - kmDone) }
 
+/** The aid station closest along the route, with the km to it (negative: already passed). */
+fun nearestStation(stations: List<Station>, kmDone: Double): Pair<Station, Double>? =
+    stations
+        .filter { it.km != null }
+        .minByOrNull { kotlin.math.abs(it.km!! - kmDone) }
+        ?.let { it to (it.km!! - kmDone) }
+
+/** A race route the SOS screen can place the runner on. */
+data class RaceRoute(val title: String, val track: Track, val stations: List<Station>)
+
+/** Where the runner is on a race: km along the route and the nearest aid station. */
+data class RaceSpot(val title: String, val kmDone: Double, val station: Station?, val toStationKm: Double?)
+
+/** The route the runner is on (the closest one within [maxOffM] metres), or null. */
+fun locateOnRoutes(routes: List<RaceRoute>, lat: Double, lon: Double, maxOffM: Double = 500.0): RaceSpot? {
+    var best: Pair<RaceRoute, RouteProgress>? = null
+    for (r in routes) {
+        val p = RouteMatcher(r.track).locate(lat, lon) ?: continue
+        if (p.offRouteM <= maxOffM && (best == null || p.offRouteM < best.second.offRouteM)) best = r to p
+    }
+    val (route, p) = best ?: return null
+    val near = nearestStation(route.stations, p.kmDone)
+    return RaceSpot(route.title, p.kmDone, near?.first, near?.second)
+}
+
 /** The point at a given distance along the route (aid-station markers, fly-along camera). */
 fun Track.pointAtKm(km: Double): TrackPoint? {
     val pts = points
