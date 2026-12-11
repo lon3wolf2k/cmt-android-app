@@ -107,4 +107,5 @@
     <string name="location_disclaimer_title">Disclaimer</string>
     <string name="location_disclaimer">Your position on the map and on the SOS screen comes from your phone’s GPS and location services. It can be inaccurate, late or missing (forest, gorges, clouds, battery saver, no signal). The organization is not responsible for wrong or missing location, for problems with the phone, the mobile network or the map, or for decisions based on them. Always follow the course markings and the instructions of the race staff.</string>
     <string name="sos_no_app">No app on this device can do this. Use another phone if you can.</string>
+    <string name="version">Version %1$s</string>
 </resources>
