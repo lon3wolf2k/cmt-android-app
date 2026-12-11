@@ -92,3 +92,38 @@ fun nextStation(stations: List<Station>, kmDone: Double): Pair<Station, Double>?
         .filter { it.km != null && it.km > kmDone + 0.05 }
         .minByOrNull { it.km!! }
         ?.let { it to (it.km!! - kmDone) }
+
+/** The point at a given distance along the route (aid-station markers, fly-along camera). */
+fun Track.pointAtKm(km: Double): TrackPoint? {
+    val pts = points
+    if (pts.isEmpty()) return null
+    val c = cumulativeKm
+    if (km <= 0.0) return pts.first()
+    for (i in 1 until pts.size) {
+        if (c[i] >= km) {
+            val seg = c[i] - c[i - 1]
+            val t = if (seg <= 0.0) 0.0 else (km - c[i - 1]) / seg
+            val a = pts[i - 1]
+            val b = pts[i]
+            val ele = if (a.ele != null && b.ele != null) a.ele + t * (b.ele - a.ele) else a.ele ?: b.ele
+            return TrackPoint(a.lat + t * (b.lat - a.lat), a.lon + t * (b.lon - a.lon), ele)
+        }
+    }
+    return pts.last()
+}
+
+/** Compass bearing in degrees (0 = north, 90 = east) from [a] to [b]. */
+fun bearingDeg(a: TrackPoint, b: TrackPoint): Double {
+    val la1 = Math.toRadians(a.lat)
+    val la2 = Math.toRadians(b.lat)
+    val dLon = Math.toRadians(b.lon - a.lon)
+    val y = kotlin.math.sin(dLon) * kotlin.math.cos(la2)
+    val x = kotlin.math.cos(la1) * kotlin.math.sin(la2) - kotlin.math.sin(la1) * kotlin.math.cos(la2) * kotlin.math.cos(dLon)
+    return (Math.toDegrees(kotlin.math.atan2(y, x)) + 360.0) % 360.0
+}
+
+/** Turns from [from] towards [to] by [fraction] along the shorter way round. */
+fun lerpBearing(from: Double, to: Double, fraction: Double): Double {
+    val diff = ((to - from + 540.0) % 360.0) - 180.0
+    return (from + diff * fraction + 360.0) % 360.0
+}

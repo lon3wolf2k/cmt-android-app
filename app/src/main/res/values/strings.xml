@@ -115,4 +115,14 @@
     <string name="flashlight">Flashlight</string>
     <string name="flashlight_state_on">On</string>
     <string name="flashlight_state_off">Off</string>
+    <string name="fly_start">Fly the route</string>
+    <string name="fly_play">Play</string>
+    <string name="fly_pause">Pause</string>
+    <string name="fly_close">Close</string>
+    <string name="fly_position">km %1$s of %2$s</string>
+    <string name="fly_elevation">Altitude %1$d m</string>
+    <string name="fly_terrain_credit">Relief: Terrain Tiles (Mapzen, AWS Open Data)</string>
+    <string name="eta_finish">≈ Finish at %1$s · total %2$s</string>
+    <string name="eta_station">≈ Station in %1$s (at %2$s)</string>
+    <string name="eta_note">Estimate from your pace so far and the climbing left. Not counted: fatigue, stops, night.</string>
 </resources>
