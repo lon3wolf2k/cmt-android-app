@@ -44,15 +44,17 @@ class ApiModelsTest {
         assertTrue(r.events[0].translations.isEmpty())
         assertNull(r.offlineMap)
         assertNull(r.emergency)
+        assertTrue(r.sosEnabled) // older plugin: SOS stays on
     }
 
     @Test
     fun parsesEmergencyContact() {
         val r = ApiJson.decodeFromString(
             EventsResponse.serializer(),
-            """{"events":[],"emergency":{"phone":"+30 694 000 0000","name":"Race office"}}"""
+            """{"events":[],"emergency":{"phone":"+30 694 000 0000","name":"Race office"},"sos_enabled":false}"""
         )
         assertEquals("+30 694 000 0000", r.emergency!!.phone)
         assertEquals("Race office", r.emergency!!.name)
+        assertEquals(false, r.sosEnabled)
     }
 }
