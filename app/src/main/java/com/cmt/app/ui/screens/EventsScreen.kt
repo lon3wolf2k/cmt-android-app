@@ -3,6 +3,7 @@ package com.cmt.app.ui.screens
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -19,11 +20,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -37,6 +41,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -60,6 +66,7 @@ import com.cmt.app.ui.components.formatDateRange
 import com.cmt.app.ui.components.formatKm
 import com.cmt.app.ui.theme.CmtColors
 import com.cmt.app.ui.theme.Ink
+import com.cmt.app.ui.components.TorchMode
 import com.cmt.app.ui.components.rememberTorch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -140,21 +147,87 @@ private fun SosBar(showSos: Boolean, onClick: () -> Unit) {
                 Spacer(Modifier.weight(1f))
             }
             if (torch.available) {
-                val label = stringResource(if (torch.on) R.string.flashlight_state_on else R.string.flashlight_state_off)
-                Button(
-                    onClick = torch.toggle,
-                    colors = if (torch.on) {
-                        ButtonDefaults.buttonColors(containerColor = TorchYellow, contentColor = Ink)
-                    } else {
-                        ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface)
-                    },
-                    shape = RoundedCornerShape(14.dp),
-                    contentPadding = PaddingValues(horizontal = 14.dp),
-                    modifier = Modifier.height(56.dp).semantics { stateDescription = label },
-                ) {
-                    Icon(painterResource(R.drawable.ic_flashlight), contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.flashlight), fontWeight = FontWeight.Bold)
+                TorchButtons(torch.mode, torch.set)
+            }
+        }
+    }
+}
+
+/**
+ * Tap: steady light on or off (any light off). The arrow beside it offers the
+ * flashing distress signals, which keep going on every screen of the app.
+ */
+@Composable
+private fun TorchButtons(mode: TorchMode, set: (TorchMode) -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    val on = mode != TorchMode.OFF
+    val colors = if (on) {
+        ButtonDefaults.buttonColors(containerColor = TorchYellow, contentColor = Ink)
+    } else {
+        ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface)
+    }
+    val label = stringResource(
+        when (mode) {
+            TorchMode.OFF -> R.string.flashlight_state_off
+            TorchMode.STEADY -> R.string.flashlight_state_on
+            TorchMode.SOS -> R.string.flashlight_sos
+            TorchMode.MOUNTAIN -> R.string.flashlight_mountain
+        },
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Button(
+            onClick = { set(if (on) TorchMode.OFF else TorchMode.STEADY) },
+            colors = colors,
+            shape = RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp, topEnd = 4.dp, bottomEnd = 4.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp),
+            modifier = Modifier.height(56.dp).semantics { stateDescription = label },
+        ) {
+            Icon(painterResource(R.drawable.ic_flashlight), contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text(
+                when (mode) {
+                    TorchMode.SOS -> "SOS"
+                    TorchMode.MOUNTAIN -> stringResource(R.string.flashlight_mountain_short)
+                    else -> stringResource(R.string.flashlight)
+                },
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+            )
+        }
+        Box {
+            Button(
+                onClick = { menu = true },
+                colors = colors,
+                shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 14.dp, bottomEnd = 14.dp),
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.height(56.dp).width(40.dp),
+            ) {
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = stringResource(R.string.flashlight_modes))
+            }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                listOf(
+                    TorchMode.STEADY to R.string.flashlight_steady,
+                    TorchMode.SOS to R.string.flashlight_sos,
+                    TorchMode.MOUNTAIN to R.string.flashlight_mountain,
+                ).forEach { (m, text) ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(stringResource(text), fontWeight = if (m == mode) FontWeight.Bold else FontWeight.Normal)
+                        },
+                        onClick = {
+                            menu = false
+                            set(m)
+                        },
+                    )
+                }
+                if (on) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.flashlight_turn_off)) },
+                        onClick = {
+                            menu = false
+                            set(TorchMode.OFF)
+                        },
+                    )
                 }
             }
         }
