@@ -60,7 +60,7 @@ fun CmtNavHost(container: AppContainer) {
 
     // A flashing distress signal runs only while the app is on screen, so keep the screen on.
     val torchMode by TorchController.mode.collectAsStateWithLifecycle()
-    val flashing = torchMode == TorchMode.SOS || torchMode == TorchMode.MOUNTAIN
+    val flashing = torchMode == TorchMode.MOUNTAIN
     val view = LocalView.current
     DisposableEffect(flashing) {
         view.keepScreenOn = flashing

@@ -140,7 +140,6 @@
     <string name="open_app_settings">Ρυθμίσεις εφαρμογής</string>
     <string name="flashlight_modes">Λειτουργίες φακού</string>
     <string name="flashlight_steady">Σταθερό φως</string>
-    <string name="flashlight_sos">SOS σε Morse (··· ——— ···)</string>
     <string name="flashlight_mountain">Σήμα κινδύνου βουνού (6 αναλαμπές το λεπτό)</string>
     <string name="flashlight_mountain_short">6/λεπτό</string>
     <string name="flashlight_turn_off">Σβήσιμο</string>

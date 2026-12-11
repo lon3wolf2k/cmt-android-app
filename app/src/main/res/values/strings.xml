@@ -141,7 +141,6 @@
     <string name="open_app_settings">App settings</string>
     <string name="flashlight_modes">Flashlight modes</string>
     <string name="flashlight_steady">Steady light</string>
-    <string name="flashlight_sos">SOS in Morse (··· ——— ···)</string>
     <string name="flashlight_mountain">Mountain distress signal (6 flashes a minute)</string>
     <string name="flashlight_mountain_short">6/min</string>
     <string name="flashlight_turn_off">Turn off</string>
