@@ -1,5 +1,6 @@
 package com.cmt.app.ui.screens
 
+import com.cmt.app.ui.theme.SosRed
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -79,7 +80,7 @@ import com.cmt.app.ui.theme.CmtColors
 import kotlinx.coroutines.delay
 import java.util.Date
 
-val SosRed = Color(0xFFC62828)
+
 
 /** A fix older than this is shown as "last known position". */
 private const val STALE_MS = 2 * 60 * 1000L

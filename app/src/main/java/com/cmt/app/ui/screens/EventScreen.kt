@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cmt.app.R
 import com.cmt.app.data.api.ApiEvent
@@ -44,7 +45,7 @@ import com.cmt.app.ui.components.StatusBadge
 import com.cmt.app.ui.components.formatDateRange
 import com.cmt.app.ui.components.formatKm
 import com.cmt.app.ui.theme.Ink
-import com.cmt.app.ui.theme.Orange
+import com.cmt.app.ui.theme.Lime
 
 private data class Section(val title: Int, val html: String)
 
@@ -72,7 +73,12 @@ fun EventScreen(vm: AppViewModel, eventId: Long, onBack: () -> Unit, onOpenRace:
 
     Scaffold(topBar = { CmtTopBar(event.title, onBack) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            ScrollableTabRow(selectedTabIndex = tab, edgePadding = 12.dp) {
+            ScrollableTabRow(
+                selectedTabIndex = tab,
+                edgePadding = 12.dp,
+                containerColor = MaterialTheme.colorScheme.background,
+                divider = {},
+            ) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.section_races)) })
                 sections.forEachIndexed { i, sec ->
                     Tab(selected = tab == i + 1, onClick = { tab = i + 1 }, text = { Text(stringResource(sec.title)) })
@@ -83,7 +89,7 @@ fun EventScreen(vm: AppViewModel, eventId: Long, onBack: () -> Unit, onOpenRace:
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val date = event.dateLabel.ifBlank { formatDateRange(event.startDate, event.endDate) }
-                if (date.isNotBlank()) Text(date, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (date.isNotBlank()) com.cmt.app.ui.components.EyebrowText(date)
                 LinkButtons(event)
                 if (tab == 0) {
                     event.races.forEach { race -> RaceRow(race) { onOpenRace(race.id) } }
@@ -104,7 +110,7 @@ private fun LinkButtons(event: ApiEvent) {
         if (l.registration.isNotBlank()) {
             Button(
                 onClick = { uri.openUri(l.registration) },
-                colors = ButtonDefaults.buttonColors(containerColor = Orange, contentColor = Ink),
+                colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Ink),
             ) { Text(stringResource(R.string.registration) + " ›", fontWeight = FontWeight.Bold) }
         }
         listOf(
@@ -120,17 +126,19 @@ private fun LinkButtons(event: ApiEvent) {
 
 @Composable
 private fun RaceRow(race: ApiRace, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = com.cmt.app.ui.theme.PanelShape,
+        color = com.cmt.app.ui.theme.CmtColors.panel,
     ) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            race.distanceKm?.let {
+                com.cmt.app.ui.components.BigNumber(formatKm(it), stringResource(R.string.km), size = 34.sp, modifier = Modifier.padding(end = 14.dp))
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(race.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(race.title, style = MaterialTheme.typography.titleLarge)
                 val facts = listOfNotNull(
-                    race.distanceKm?.let { formatKm(it) + " km" },
                     race.elevationGainM?.let { "%.0f m D+".format(it) },
                     race.date.ifBlank { null }?.let { formatDateRange(it, "") + (race.startTime.ifBlank { null }?.let { t -> " · $t" } ?: "") },
                 )

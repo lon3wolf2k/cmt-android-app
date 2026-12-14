@@ -1,5 +1,12 @@
 package com.cmt.app.ui.screens
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.unit.sp
+import com.cmt.app.ui.components.BigNumber
+import com.cmt.app.ui.components.EyebrowText
+import com.cmt.app.ui.theme.SosRed
+import com.cmt.app.ui.theme.TileShape
+
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -89,10 +96,12 @@ fun EventsScreen(vm: AppViewModel, onOpenEvent: (Long) -> Unit, onOpenSettings: 
         bottomBar = { SosBar(showSos = sos.sosEnabled, onClick = onOpenSos) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            TabRow(selectedTabIndex = tab) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.tab_upcoming)) })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.tab_past)) })
-            }
+            Segmented(
+                options = listOf(stringResource(R.string.tab_upcoming), stringResource(R.string.tab_past)),
+                selected = tab,
+                onSelect = { tab = it },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
             PullToRefreshBox(
                 isRefreshing = state.loading,
                 onRefresh = { vm.refresh() },
@@ -124,19 +133,24 @@ fun EventsScreen(vm: AppViewModel, onOpenEvent: (Long) -> Unit, onOpenSettings: 
 private fun SosBar(showSos: Boolean, onClick: () -> Unit) {
     val torch = rememberTorch()
     if (!showSos && !torch.available) return
-    Surface(color = MaterialTheme.colorScheme.background, tonalElevation = 3.dp) {
+    // A floating capsule dock, clear of the screen edges.
+    Surface(
+        modifier = Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+        color = CmtColors.tile,
+        shape = RoundedCornerShape(36.dp),
+        shadowElevation = 8.dp,
+    ) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (showSos) {
                 Button(
                     onClick = onClick,
                     colors = ButtonDefaults.buttonColors(containerColor = SosRed, contentColor = Color.White),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(28.dp),
                     modifier = Modifier.weight(1f).height(56.dp),
                 ) {
                     Icon(Icons.Filled.Warning, contentDescription = null)
@@ -164,7 +178,7 @@ private fun TorchButtons(mode: TorchMode, set: (TorchMode) -> Unit) {
     val colors = if (on) {
         ButtonDefaults.buttonColors(containerColor = TorchYellow, contentColor = Ink)
     } else {
-        ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface)
+        ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface)
     }
     val label = stringResource(
         when (mode) {
@@ -178,7 +192,7 @@ private fun TorchButtons(mode: TorchMode, set: (TorchMode) -> Unit) {
         Button(
             onClick = { set(if (on) TorchMode.OFF else TorchMode.STEADY) },
             colors = colors,
-            shape = RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp, topEnd = 4.dp, bottomEnd = 4.dp),
+            shape = RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 6.dp, bottomEnd = 6.dp),
             contentPadding = PaddingValues(horizontal = 12.dp),
             modifier = Modifier.height(56.dp).semantics { stateDescription = label },
         ) {
@@ -198,7 +212,7 @@ private fun TorchButtons(mode: TorchMode, set: (TorchMode) -> Unit) {
             Button(
                 onClick = { menu = true },
                 colors = colors,
-                shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 14.dp, bottomEnd = 14.dp),
+                shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 28.dp, bottomEnd = 28.dp),
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier.height(56.dp).width(40.dp),
             ) {
@@ -264,44 +278,69 @@ private fun SyncLine(lastSync: Long) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EventCard(event: ApiEvent, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = CmtColors.panel,
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val date = event.dateLabel.ifBlank { formatDateRange(event.startDate, event.endDate) }
             val days = daysUntil(event.startDate)
             val whenText = when {
                 event.isPast || days == null -> ""
-                days == 0L -> " · " + stringResource(R.string.today)
-                days > 0 -> " · " + stringResource(R.string.in_days, days.toInt())
+                days == 0L -> stringResource(R.string.today)
+                days > 0 -> stringResource(R.string.in_days, days.toInt())
                 else -> ""
             }
-            if (date.isNotBlank()) {
-                Text(
-                    (date + whenText).uppercase(),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = CmtColors.accentText,
-                )
+            if (date.isNotBlank() || whenText.isNotBlank()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    EyebrowText(date, Modifier.weight(1f))
+                    if (whenText.isNotBlank()) EyebrowText(whenText, color = CmtColors.accentText)
+                }
             }
-            Text(event.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text(event.title, style = MaterialTheme.typography.headlineMedium)
             val places = event.races.map { it.startLocation.name }.filter { it.isNotBlank() }.distinct()
             if (places.isNotEmpty()) {
                 Text(places.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (event.races.isNotEmpty()) {
-                Spacer(Modifier.height(2.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     event.races.forEach { race ->
-                        val label = race.distanceKm?.let { formatKm(it) + " km" } ?: race.title
-                        Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(8.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(label, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelLarge)
+                        Surface(color = CmtColors.tile, shape = TileShape) {
+                            Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                                val km = race.distanceKm
+                                if (km != null) {
+                                    BigNumber(formatKm(km), stringResource(R.string.km), size = 28.sp)
+                                    Text(race.title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                } else {
+                                    Text(race.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                }
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Two-way switch drawn as a pill with a sliding light segment. */
+@Composable
+fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    Surface(modifier = modifier.fillMaxWidth(), color = CmtColors.panel, shape = RoundedCornerShape(24.dp)) {
+        Row(Modifier.padding(4.dp)) {
+            options.forEachIndexed { i, label ->
+                val on = i == selected
+                Surface(
+                    onClick = { onSelect(i) },
+                    modifier = Modifier.weight(1f).height(40.dp).semantics { this.selected = on },
+                    shape = RoundedCornerShape(20.dp),
+                    color = if (on) MaterialTheme.colorScheme.inverseSurface else Color.Transparent,
+                    contentColor = if (on) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(label, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }

@@ -2,4 +2,5 @@
 <resources>
     <color name="cmt_forest">#FF1F3A2E</color>
     <color name="cmt_orange">#FFE8742A</color>
+    <color name="window_background">#FFF3F3EE</color>
 </resources>

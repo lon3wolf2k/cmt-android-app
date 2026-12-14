@@ -108,11 +108,12 @@ fun OfflineBanner(lastSync: Long, modifier: Modifier = Modifier) {
         stringResource(R.string.offline_banner_since, whenText)
     }
     Row(
-        modifier.fillMaxWidth().background(Color(0xFF424242)).padding(horizontal = 16.dp, vertical = 4.dp),
+        // Follows the theme, so the status bar icons above it stay readable.
+        modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, color = Color.White, style = MaterialTheme.typography.labelMedium)
+        Text(text, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium)
     }
 }
 
