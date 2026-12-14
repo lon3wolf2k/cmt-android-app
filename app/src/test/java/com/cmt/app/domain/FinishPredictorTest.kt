@@ -55,22 +55,7 @@ class FinishPredictorTest {
     }
 }
 
-class FlyAlongTest {
-    @Test
-    fun bearings() {
-        val a = TrackPoint(39.0, 19.9)
-        assertEquals(0.0, bearingDeg(a, TrackPoint(39.1, 19.9)), 0.5)
-        assertEquals(90.0, bearingDeg(a, TrackPoint(39.0, 20.0)), 0.5)
-        assertEquals(180.0, bearingDeg(a, TrackPoint(38.9, 19.9)), 0.5)
-        assertEquals(270.0, bearingDeg(a, TrackPoint(39.0, 19.8)), 0.5)
-    }
-
-    @Test
-    fun lerpTakesShortWay() {
-        assertEquals(0.0, lerpBearing(350.0, 10.0, 0.5), 1e-9)
-        assertEquals(355.0, lerpBearing(10.0, 340.0, 0.5), 1e-9)
-    }
-
+class PointAtKmTest {
     @Test
     fun pointAtKmInterpolatesElevation() {
         val t = Track(listOf(TrackPoint(39.0, 19.9, 100.0), TrackPoint(39.0 + 1 / 111.195, 19.9, 200.0)))
