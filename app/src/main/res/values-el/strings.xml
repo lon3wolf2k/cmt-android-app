@@ -144,4 +144,13 @@
     <string name="flashlight_mountain">Σήμα κινδύνου βουνού (6 αναλαμπές το λεπτό)</string>
     <string name="flashlight_mountain_short">6/λεπτό</string>
     <string name="flashlight_turn_off">Σβήσιμο</string>
+    <string name="label_distance">Απόσταση</string>
+    <string name="label_ascent">Ανάβαση D+</string>
+    <string name="label_cutoff">Cut-off</string>
+    <string name="unit_hours">ώρες</string>
+    <string name="label_elevation">Υψομετρικό</string>
+    <string name="live_done">Έχεις κάνει</string>
+    <string name="live_finish">Τερματισμός ≈</string>
+    <string name="live_total">σύνολο %1$s</string>
+    <string name="live_station_eta">≈ %1$s · στις %2$s</string>
 </resources>

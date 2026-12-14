@@ -11,55 +11,94 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 private val LightColors = lightColorScheme(
-    primary = Forest,
-    onPrimary = Color.White,
-    primaryContainer = Moss,
+    primary = Ink,
+    onPrimary = Paper,
+    primaryContainer = Lime,
     onPrimaryContainer = Ink,
-    secondary = Orange,
-    onSecondary = Ink,
+    secondary = Olive,
+    onSecondary = Color.White,
+    secondaryContainer = PaperHigh,
+    onSecondaryContainer = Ink,
+    tertiary = Olive,
     background = Paper,
     onBackground = Ink,
-    surface = Color.White,
+    surface = Paper,
     onSurface = Ink,
-    surfaceVariant = Color(0xFFE7EEE8),
+    surfaceVariant = PaperHigh,
     onSurfaceVariant = Muted,
+    surfaceContainerLowest = PaperPanel,
+    surfaceContainerLow = PaperPanel,
+    surfaceContainer = PaperPanel,
+    surfaceContainerHigh = PaperHigh,
+    surfaceContainerHighest = PaperHighest,
     outline = Line,
+    outlineVariant = Line,
+    inverseSurface = Ink,
+    inverseOnSurface = Paper,
+    error = Color(0xFFB3261E),
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Moss,
-    onPrimary = Ink,
-    primaryContainer = ForestLight,
-    onPrimaryContainer = Color.White,
-    secondary = Orange,
-    onSecondary = Ink,
-    background = Color(0xFF0E1712),
-    onBackground = Color(0xFFE6ECE7),
-    surface = Color(0xFF16221B),
-    onSurface = Color(0xFFE6ECE7),
-    surfaceVariant = Color(0xFF243329),
-    onSurfaceVariant = Color(0xFFB8C6BC),
-    outline = Color(0xFF3B4C41),
+    primary = Bone,
+    onPrimary = Night,
+    primaryContainer = Lime,
+    onPrimaryContainer = Night,
+    secondary = Lime,
+    onSecondary = Night,
+    secondaryContainer = PanelHigh,
+    onSecondaryContainer = Bone,
+    tertiary = Lime,
+    background = Night,
+    onBackground = Bone,
+    surface = Night,
+    onSurface = Bone,
+    surfaceVariant = PanelHigh,
+    onSurfaceVariant = Fog,
+    surfaceContainerLowest = Night,
+    surfaceContainerLow = Panel,
+    surfaceContainer = Panel,
+    surfaceContainerHigh = PanelHigh,
+    surfaceContainerHighest = PanelHighest,
+    outline = FogLine,
+    outlineVariant = FogLine,
+    inverseSurface = Bone,
+    inverseOnSurface = Night,
+    error = Color(0xFFFF8A80),
 )
 
 private val LocalDark = staticCompositionLocalOf { false }
 
-/** Brand colours that need a lighter shade on dark backgrounds to stay readable. */
+/** App colours beyond Material's roles. */
 object CmtColors {
     val isDark: Boolean
         @Composable @ReadOnlyComposable get() = LocalDark.current
 
-    /** Orange text (dates, warnings). */
+    /** Bento panels and cards (no border, no shadow). */
+    val panel: Color
+        @Composable @ReadOnlyComposable get() = if (isDark) Panel else PaperPanel
+
+    /** Tiles inside a panel. */
+    val tile: Color
+        @Composable @ReadOnlyComposable get() = if (isDark) PanelHigh else PaperHigh
+
+    /** The lime accent as text: live values, countdowns. */
     val accentText: Color
-        @Composable @ReadOnlyComposable get() = if (isDark) Orange else OrangeDark
+        @Composable @ReadOnlyComposable get() = if (isDark) Lime else Olive
 
-    /** Forest green text and icons. */
+    /** Filled accent (main action, progress bar). Text on it is always [Ink]. */
+    val accentFill: Color get() = Lime
+
+    /** Warnings such as "off route". */
+    val warn: Color
+        @Composable @ReadOnlyComposable get() = if (isDark) Amber else AmberDark
+
+    /** Small icons and labels that used to be brand green. */
     val brand: Color
-        @Composable @ReadOnlyComposable get() = if (isDark) Moss else Forest
+        @Composable @ReadOnlyComposable get() = if (isDark) Bone else Ink
 
-    /** "On route" green. */
+    /** "On route" / "saved". */
     val ok: Color
-        @Composable @ReadOnlyComposable get() = if (isDark) Color(0xFF7BC89A) else Ok
+        @Composable @ReadOnlyComposable get() = if (isDark) Lime else Olive
 
     /** Text and outlines of the secondary SOS buttons. */
     val sosOutline: Color

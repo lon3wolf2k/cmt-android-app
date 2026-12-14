@@ -41,7 +41,7 @@ import com.cmt.app.ui.components.CmtTopBar
 import com.cmt.app.ui.components.formatMb
 import com.cmt.app.ui.theme.Ink
 import com.cmt.app.ui.theme.CmtColors
-import com.cmt.app.ui.theme.Orange
+import com.cmt.app.ui.theme.Lime
 
 @Composable
 fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
@@ -129,7 +129,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 Button(
                     onClick = { vm.refresh() },
                     enabled = !events.loading,
-                    colors = ButtonDefaults.buttonColors(containerColor = Orange, contentColor = Ink),
+                    colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Ink),
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(if (events.loading) stringResource(R.string.loading) else stringResource(R.string.sync_now), fontWeight = FontWeight.Bold) }
             }

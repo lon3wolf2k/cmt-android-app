@@ -145,4 +145,13 @@
     <string name="flashlight_mountain">Mountain distress signal (6 flashes a minute)</string>
     <string name="flashlight_mountain_short">6/min</string>
     <string name="flashlight_turn_off">Turn off</string>
+    <string name="label_distance">Distance</string>
+    <string name="label_ascent">Ascent D+</string>
+    <string name="label_cutoff">Cut-off</string>
+    <string name="unit_hours">h</string>
+    <string name="label_elevation">Elevation</string>
+    <string name="live_done">Done</string>
+    <string name="live_finish">Finish ≈</string>
+    <string name="live_total">total %1$s</string>
+    <string name="live_station_eta">≈ %1$s · at %2$s</string>
 </resources>

@@ -13,6 +13,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.ui.unit.sp
+import com.cmt.app.ui.components.BigNumber
+import com.cmt.app.ui.components.Chip
+import com.cmt.app.ui.components.EyebrowText
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -174,8 +184,9 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
     val offerMap = events.data?.offlineMap
 
     val dark = CmtColors.isDark
-    Scaffold(topBar = { CmtTopBar(race?.title.orEmpty(), onBack) }) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
+    // Full-bleed map: no top bar, the controls float over it.
+    Scaffold { _ ->
+        Box(Modifier.fillMaxSize()) {
             val t = track
             MapLibreView(Modifier.fillMaxSize()) { mapView ->
                 mapView.getMapAsync { m ->
@@ -205,7 +216,7 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
             LaunchedEffect(style, t) {
                 val s = style ?: return@LaunchedEffect
                 if (t == null || t.points.size < 2) return@LaunchedEffect
-                addRouteLayers(s, t, stations)
+                addRouteLayers(s, t, stations, dark)
                 val bounds = LatLngBounds.Builder().includes(t.points.map { LatLng(it.lat, it.lon) }).build()
                 map?.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, 80))
             }
@@ -250,8 +261,9 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
                 flying = false
             }
 
-            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatusCard(
+                    onBack = onBack,
                     title = race?.title.orEmpty(),
                     granted = granted,
                     location = location,
@@ -291,8 +303,9 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
                         flyMode = true
                         flying = true
                     },
-                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 96.dp, end = 12.dp),
-                    colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface),
+                    modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 92.dp, end = 12.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = CmtColors.panel),
+                    border = null,
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
@@ -320,10 +333,10 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
                             m.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 80))
                         }
                     },
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
+                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(12.dp),
                 )
             } else if (progress != null) {
-                ProgressCard(progress, stations, prediction, now, Modifier.align(Alignment.BottomCenter).padding(12.dp))
+                ProgressCard(progress, stations, prediction, now, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(12.dp))
             }
 
             Text(
@@ -331,8 +344,9 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
+                    .navigationBarsPadding()
                     .padding(end = 6.dp, bottom = 2.dp),
-                color = if (CmtColors.isDark) Color(0xFFE6ECE7) else Color(0xFF17241D),
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }
@@ -340,6 +354,7 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit)
 
 @Composable
 private fun StatusCard(
+    onBack: () -> Unit,
     title: String,
     granted: Boolean,
     location: Location?,
@@ -347,22 +362,29 @@ private fun StatusCard(
     offline: Boolean,
     onCenter: () -> Unit,
 ) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
-        Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(title, fontWeight = FontWeight.Bold, maxLines = 1)
-                val acc = location?.accuracy?.toInt() ?: 0
-                val (text, color) = when {
-                    !granted -> "" to Color.Unspecified
-                    progress == null -> stringResource(R.string.map_waiting_gps) to MaterialTheme.colorScheme.onSurfaceVariant
-                    progress.isOffRoute() -> stringResource(R.string.map_off_route, progress.offRouteM.toInt()) to CmtColors.accentText
-                    else -> stringResource(R.string.map_on_route, acc) to CmtColors.ok
-                }
-                if (text.isNotEmpty()) Text(text, color = color, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                if (offline) Text(stringResource(R.string.map_offline_badge), style = MaterialTheme.typography.labelSmall, color = CmtColors.brand)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Surface(onClick = onBack, shape = CircleShape, color = CmtColors.panel, modifier = Modifier.size(48.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
             }
-            IconButton(onClick = onCenter, enabled = location != null, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Filled.LocationOn, contentDescription = stringResource(R.string.center_on_me), tint = CmtColors.brand)
+        }
+        Surface(shape = RoundedCornerShape(24.dp), color = CmtColors.panel, modifier = Modifier.weight(1f)) {
+            Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(title, fontWeight = FontWeight.Bold, maxLines = 1, style = MaterialTheme.typography.bodyMedium)
+                    val acc = location?.accuracy?.toInt() ?: 0
+                    val (text, color) = when {
+                        !granted -> "" to Color.Unspecified
+                        progress == null -> stringResource(R.string.map_waiting_gps) to MaterialTheme.colorScheme.onSurfaceVariant
+                        progress.isOffRoute() -> stringResource(R.string.map_off_route, progress.offRouteM.toInt()) to CmtColors.warn
+                        else -> stringResource(R.string.map_on_route, acc) to CmtColors.ok
+                    }
+                    if (text.isNotEmpty()) Text(text, color = color, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+                    if (offline) Text(stringResource(R.string.map_offline_badge), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                IconButton(onClick = onCenter, enabled = location != null, modifier = Modifier.size(44.dp)) {
+                    Icon(Icons.Filled.LocationOn, contentDescription = stringResource(R.string.center_on_me), tint = CmtColors.brand)
+                }
             }
         }
     }
@@ -378,43 +400,61 @@ private fun ProgressCard(
 ) {
     val context = LocalContext.current
     val next = nextStation(stations, p.kmDone)
-    Surface(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 3.dp) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.fillMaxWidth()) {
-                Metric(formatKm(round1(p.kmDone)), stringResource(R.string.km_done), Modifier.weight(1f))
-                Metric(formatKm(round1(p.kmLeft)), stringResource(R.string.km_left), Modifier.weight(1f))
-                Metric(next?.let { formatKm(round1(it.second)) } ?: "–", stringResource(R.string.km_to_station), Modifier.weight(1f))
+    Surface(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CmtColors.panel, shadowElevation = 6.dp) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                Column(Modifier.weight(1f)) {
+                    EyebrowText(stringResource(R.string.live_done))
+                    BigNumber(formatKm(round1(p.kmDone)), stringResource(R.string.km), size = 64.sp, color = CmtColors.accentText)
+                }
+                if (prediction != null) {
+                    Column(horizontalAlignment = Alignment.End) {
+                        EyebrowText(stringResource(R.string.live_finish))
+                        BigNumber(clock(context, now + prediction.remainingMs), size = 32.sp)
+                        Text(
+                            stringResource(R.string.live_total, FinishPredictor.formatDuration(prediction.totalMs)),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
-            LinearProgressIndicator(progress = { p.fraction }, modifier = Modifier.fillMaxWidth().height(8.dp), color = CmtColors.brand)
+            LinearProgressIndicator(
+                progress = { p.fraction },
+                modifier = Modifier.fillMaxWidth().height(6.dp),
+                color = CmtColors.accentFill,
+                trackColor = CmtColors.tile,
+                drawStopIndicator = {},
+                gapSize = 0.dp,
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Tile(formatKm(round1(p.kmLeft)), stringResource(R.string.km_left), Modifier.weight(1f))
+                Tile(next?.let { formatKm(round1(it.second)) } ?: "–", stringResource(R.string.km_to_station), Modifier.weight(1f))
+            }
             if (next != null) {
                 val s = next.first
-                Text(
-                    if (s.cutoff.isNotBlank()) stringResource(R.string.next_station_cutoff, s.name, s.cutoff)
-                    else stringResource(R.string.next_station, s.name),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                prediction?.toStationMs?.let { ms ->
-                    Text(
-                        stringResource(R.string.eta_station, FinishPredictor.formatDuration(ms), clock(context, now + ms)),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val label = listOfNotNull(s.name, s.km?.let { formatKm(it) }, s.cutoff.ifBlank { null }?.let { "cut-off $it" })
+                        .joinToString(" · ")
+                    Chip(label, highlighted = true)
+                    prediction?.toStationMs?.let { ms ->
+                        Chip(stringResource(R.string.live_station_eta, FinishPredictor.formatDuration(ms), clock(context, now + ms)))
+                    }
                 }
             }
             if (prediction != null) {
-                Text(
-                    stringResource(
-                        R.string.eta_finish,
-                        clock(context, now + prediction.remainingMs),
-                        FinishPredictor.formatDuration(prediction.totalMs),
-                    ),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = CmtColors.accentText,
-                )
                 Text(stringResource(R.string.eta_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+    }
+}
+
+@Composable
+private fun Tile(value: String, label: String, modifier: Modifier) {
+    Surface(modifier, color = CmtColors.tile, shape = RoundedCornerShape(18.dp)) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+            EyebrowText(label)
+            BigNumber(value, size = 28.sp)
         }
     }
 }
@@ -459,7 +499,7 @@ private fun FlyCard(
 ) {
     val total = track.totalKm
     val here = track.pointAtKm(km)
-    Surface(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 3.dp) {
+    Surface(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CmtColors.panel, shadowElevation = 6.dp) {
         Column(Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onPlayPause) {
@@ -521,15 +561,7 @@ private fun addHillshade(style: Style, dark: Boolean) {
         PropertyFactory.hillshadeShadowColor(arrayOf(if (dark) "#000000" else "#3B4A3F")),
         PropertyFactory.hillshadeHighlightColor(arrayOf(if (dark) "#5A6B60" else "#FFFFFF")),
     )
-    if (style.getLayer("cmt-route-line") != null) style.addLayerBelow(layer, "cmt-route-line") else style.addLayer(layer)
-}
-
-@Composable
-private fun Metric(value: String, label: String, modifier: Modifier) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-    }
+    if (style.getLayer("cmt-route-glow") != null) style.addLayerBelow(layer, "cmt-route-glow") else style.addLayer(layer)
 }
 
 private fun round1(v: Double) = Math.round(v * 10) / 10.0
@@ -575,7 +607,7 @@ private fun MapLibreView(modifier: Modifier, onReady: (MapView) -> Unit) {
     AndroidView(factory = { mapView }, modifier = modifier)
 }
 
-private fun addRouteLayers(style: Style, track: Track, stations: List<Station>) {
+private fun addRouteLayers(style: Style, track: Track, stations: List<Station>, dark: Boolean) {
     if (style.getSource(SRC_ROUTE) != null) return
     val line = LineString.fromLngLats(track.points.map { Point.fromLngLat(it.lon, it.lat) })
     style.addSource(GeoJsonSource(SRC_ROUTE, line))
@@ -585,17 +617,31 @@ private fun addRouteLayers(style: Style, track: Track, stations: List<Station>) 
         .map { Feature.fromGeometry(Point.fromLngLat(it.lon, it.lat)) }
     style.addSource(GeoJsonSource(SRC_STATIONS, FeatureCollection.fromFeatures(stationPoints)))
 
+    // Dark map: a soft lime glow under the route. Light map: a dark casing, since lime
+    // alone is too faint on a pale background.
     style.addLayer(
-        LineLayer("cmt-route-line", SRC_ROUTE).withProperties(
-            PropertyFactory.lineColor("#E8742A"),
-            PropertyFactory.lineWidth(5f),
+        LineLayer("cmt-route-glow", SRC_ROUTE).withProperties(
+            PropertyFactory.lineColor(if (dark) LIME else "#111413"),
+            PropertyFactory.lineWidth(if (dark) 14f else 8f),
+            PropertyFactory.lineOpacity(if (dark) 0.35f else 0.9f),
+            PropertyFactory.lineBlur(if (dark) 6f else 0f),
             PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
             PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
         )
     )
     style.addLayer(
+        LineLayer("cmt-route-line", SRC_ROUTE).withProperties(
+            PropertyFactory.lineColor(LIME),
+            PropertyFactory.lineWidth(5f),
+            PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+            PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+        )
+    )
+    // The part already run: muted, so the lime shows what is still ahead.
+    style.addLayer(
         LineLayer("cmt-done-line", SRC_DONE).withProperties(
-            PropertyFactory.lineColor("#1F3A2E"),
+            PropertyFactory.lineColor(if (dark) "#EDEBE4" else "#5B615D"),
+            PropertyFactory.lineOpacity(if (dark) 0.6f else 1f),
             PropertyFactory.lineWidth(6f),
             PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
             PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
@@ -604,20 +650,29 @@ private fun addRouteLayers(style: Style, track: Track, stations: List<Station>) 
     style.addLayer(
         CircleLayer("cmt-stations-dot", SRC_STATIONS).withProperties(
             PropertyFactory.circleRadius(6f),
-            PropertyFactory.circleColor("#17241D"),
-            PropertyFactory.circleStrokeColor("#FFFFFF"),
+            PropertyFactory.circleColor("#0B0D0C"),
+            PropertyFactory.circleStrokeColor("#EDEBE4"),
             PropertyFactory.circleStrokeWidth(2f),
+        )
+    )
+    style.addLayer(
+        CircleLayer("cmt-me-halo", SRC_ME).withProperties(
+            PropertyFactory.circleRadius(18f),
+            PropertyFactory.circleColor(LIME),
+            PropertyFactory.circleOpacity(0.25f),
         )
     )
     style.addLayer(
         CircleLayer("cmt-me-dot", SRC_ME).withProperties(
             PropertyFactory.circleRadius(9f),
-            PropertyFactory.circleColor("#1A73E8"),
-            PropertyFactory.circleStrokeColor("#FFFFFF"),
+            PropertyFactory.circleColor(LIME),
+            PropertyFactory.circleStrokeColor("#0B0D0C"),
             PropertyFactory.circleStrokeWidth(3f),
         )
     )
 }
+
+private const val LIME = "#C6F24E"
 
 /** Route points from the start up to the runner's snapped position. */
 private fun donePart(track: Track, p: RouteProgress): List<Point> {

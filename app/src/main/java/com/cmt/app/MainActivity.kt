@@ -28,11 +28,11 @@ class MainActivity : AppCompatActivity() {
                 ThemeMode.LIGHT -> false
                 else -> systemDark
             }
-            // The top bar is always dark green, so the status bar keeps light icons;
-            // the navigation bar follows the theme.
+            // Screens draw on the theme's own background, so both system bars follow the theme.
             LaunchedEffect(dark) {
                 enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+                    statusBarStyle = if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
+                    else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
                     navigationBarStyle = if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
                     else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
                 )
