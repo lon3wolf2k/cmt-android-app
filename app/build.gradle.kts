@@ -15,8 +15,8 @@ android {
         applicationId = "com.cmt.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2"
+        versionCode = 4
+        versionName = "0.3"
 
         // Site that runs the Race Series Manager plugin (1.31 or newer).
         buildConfigField("String", "SITE_URL", "\"https://corfumountaintrail.com\"")

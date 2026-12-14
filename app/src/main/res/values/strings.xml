@@ -108,6 +108,7 @@
     <string name="location_disclaimer">Your position on the map and on the SOS screen comes from your phone’s GPS and location services. It can be inaccurate, late or missing (forest, gorges, clouds, battery saver, no signal). The organization is not responsible for wrong or missing location, for problems with the phone, the mobile network or the map, or for decisions based on them. Always follow the course markings and the instructions of the race staff.</string>
     <string name="sos_no_app">No app on this device can do this. Use another phone if you can.</string>
     <string name="version">Version %1$s</string>
+    <string name="design_credit" translatable="false">Design by lon3wolf (lon3wolf2k@gmail.com)</string>
     <string name="theme">Appearance</string>
     <string name="theme_system">Phone default</string>
     <string name="theme_light">Light</string>
@@ -115,13 +116,6 @@
     <string name="flashlight">Flashlight</string>
     <string name="flashlight_state_on">On</string>
     <string name="flashlight_state_off">Off</string>
-    <string name="fly_start">Fly the route</string>
-    <string name="fly_play">Play</string>
-    <string name="fly_pause">Pause</string>
-    <string name="fly_close">Close</string>
-    <string name="fly_position">km %1$s of %2$s</string>
-    <string name="fly_elevation">Altitude %1$d m</string>
-    <string name="fly_terrain_credit">Relief: Terrain Tiles (Mapzen, AWS Open Data)</string>
     <string name="eta_finish">≈ Finish at %1$s · total %2$s</string>
     <string name="eta_station">≈ Station in %1$s (at %2$s)</string>
     <string name="eta_note">Estimate from your pace so far and the climbing left. Not counted: fatigue, stops, night.</string>
