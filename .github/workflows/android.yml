@@ -26,7 +26,13 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
+      # Unsigned: only checks that the Google Play bundle builds.
+      - name: Build release bundle
+        run: ./gradlew bundleRelease --stacktrace
+
       - name: Upload debug APK
+        # A full Actions storage quota must not fail a good build.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: cmt-debug-apk

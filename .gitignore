@@ -7,3 +7,7 @@ build/
 /captures
 .externalNativeBuild
 .cxx
+*.jks
+*.keystore
+keystore.properties
+/app/release/
