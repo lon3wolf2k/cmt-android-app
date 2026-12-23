@@ -144,6 +144,10 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             Card {
                 Text(stringResource(R.string.location), fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.location_privacy))
+                val browser = LocalUriHandler.current
+                OutlinedButton(onClick = { runCatching { browser.openUri(BuildConfig.PRIVACY_URL) } }) {
+                    Text(stringResource(R.string.privacy_policy))
+                }
             }
 
             Text(stringResource(R.string.about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

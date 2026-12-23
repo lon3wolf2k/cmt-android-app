@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -7,26 +8,48 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
+// Upload key for Google Play. The key and its passwords stay out of the repository: the path of
+// a properties file (storeFile, storePassword, keyAlias, keyPassword) goes in the
+// "cmt.signing" property of ~/.gradle/gradle.properties. Without it, release builds are unsigned.
+// Android Studio's "Generate Signed App Bundle" works too and needs none of this.
+val signingFile = providers.gradleProperty("cmt.signing").orNull?.let { file(it) }?.takeIf { it.exists() }
+
 android {
     namespace = "com.cmt.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.cmt.app"
+        // The app's permanent identity on Google Play. The code package (namespace) stays com.cmt.app.
+        applicationId = "com.lon3wolf2k.cmt"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3"
+        versionCode = 5
+        versionName = "0.4"
 
         // Site that runs the Race Series Manager plugin (1.31 or newer).
         buildConfigField("String", "SITE_URL", "\"https://corfumountaintrail.com\"")
         // Free online map style (OpenFreeMap, no API key).
         buildConfigField("String", "ONLINE_STYLE_URL", "\"https://tiles.openfreemap.org/styles/liberty\"")
         buildConfigField("String", "ONLINE_STYLE_URL_DARK", "\"https://tiles.openfreemap.org/styles/dark\"")
+        // Same address as the privacy policy field in Play Console.
+        buildConfigField("String", "PRIVACY_URL", "\"https://lon3wolf2k.github.io/cmt-privacy/\"")
+    }
+
+    signingConfigs {
+        if (signingFile != null) {
+            create("upload") {
+                val props = Properties().apply { signingFile.inputStream().use { load(it) } }
+                storeFile = file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("upload")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

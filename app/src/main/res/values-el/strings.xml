@@ -78,7 +78,8 @@
     <string name="downloading">Λήψη… %1$d%%</string>
     <string name="sync_now">Συγχρονισμός τώρα</string>
     <string name="location">Τοποθεσία</string>
-    <string name="location_privacy">Χρησιμοποιείται μόνο όσο είναι ανοιχτός ο live χάρτης. Δεν στέλνεται ποτέ σε server.</string>
+    <string name="location_privacy">Χρησιμοποιείται μόνο όσο είναι ανοιχτός ο live χάρτης ή η οθόνη SOS. Η εφαρμογή δεν στέλνει τη θέση σου σε server. Φεύγει από το κινητό μόνο όταν τη στέλνεις εσύ, για παράδειγμα σε μήνυμα SOS.</string>
+    <string name="privacy_policy">Πολιτική απορρήτου</string>
     <string name="about">Δεδομένα χάρτη © OpenStreetMap contributors · Online χάρτης: OpenFreeMap</string>
     <string name="up_to_date">Ενημερωμένο</string>
     <string name="sos">SOS</string>

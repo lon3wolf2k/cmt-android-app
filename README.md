@@ -21,6 +21,13 @@ Maps are free and need no key or account: [MapLibre Native](https://maplibre.org
 - `./gradlew assembleDebug` builds `app/build/outputs/apk/debug/app-debug.apk`.
 - Every push and pull request is built by GitHub Actions; the debug APK is attached to the run as `cmt-debug-apk`.
 
+### Release for Google Play
+
+- Application id on Google Play: `com.lon3wolf2k.cmt` (permanent). Raise `versionCode` for every upload.
+- Android Studio: **Build → Generate Signed App Bundle → Android App Bundle**, with the upload key. Keep the key and its passwords outside this repository, with a backup.
+- Command line: put `cmt.signing=C:/path/to/keystore.properties` in `~/.gradle/gradle.properties` (keys: `storeFile`, `storePassword`, `keyAlias`, `keyPassword`), then `./gradlew bundleRelease` writes `app/build/outputs/bundle/release/app-release.aab`.
+- Privacy policy: <https://lon3wolf2k.github.io/cmt-privacy/> (`PRIVACY_URL`, also linked in Settings).
+
 The site address and the online map style are in `app/build.gradle.kts` (`SITE_URL`, `ONLINE_STYLE_URL`).
 
 ## Test on Windows 11
