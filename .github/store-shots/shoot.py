@@ -41,21 +41,22 @@ SHOWLIVE = {'el': os.popen("grep -oP 'show_live_position\">\\K[^<]+' app/src/mai
 CENTER = {'el': os.popen("grep -oP 'center_on_me\">\\K[^<]+' app/src/main/res/values-el/strings.xml").read().strip(), 'en': 'Center on my position'}
 SOS = {'el': os.popen("grep -oP 'name=\"sos_button\">\\K[^<]+' app/src/main/res/values-el/strings.xml").read().strip(), 'en': 'SOS · Emergency'}
 shell('cmd uimode night yes')
-for lang in ('el', 'en'):
-    shell(f'cmd locale set-app-locales {PKG} --locales {T[lang][2]}')
-    shell(f'am force-stop {PKG}')
+print(os.popen('$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/aapt2 dump badging app/build/outputs/apk/debug/app-debug.apk | grep -E "package:|uses-"').read())
+SCHED = {'el': 'Πρόγραμμα', 'en': 'Schedule'}
+shell(f'am start -n {PKG}/com.cmt.app.MainActivity'); time.sleep(15)
+for lang in ('en', 'el'):
+    if lang == 'el':
+        tap('Settings'); tap('Ελληνικά'); time.sleep(3); back(); time.sleep(6)
+        shot('el-1-events')
+    tap('Corfu Mountain Trail'); time.sleep(2)
+    if lang == 'el': shot('el-2-event')
+    tap(SCHED[lang]); time.sleep(2); shot(f'{lang}-6-schedule')
+    if lang == 'en': back(); continue
+    back(); tap('Corfu Mountain Trail')
     fix(pts[0], 2)
-    shell(f'am start -n {PKG}/com.cmt.app.MainActivity'); time.sleep(20)
-    shot(f'{lang}-1-events')
-    tap('Corfu Mountain Trail'); time.sleep(2); shot(f'{lang}-2-event')
-    tap('Olive Tree', 'Olive Tree*', scroll=True); time.sleep(8); shot(f'{lang}-3-race')
+    tap('Olive Tree', 'Olive Tree*', scroll=True); time.sleep(6); shot('el-3-race')
     tap(SHOWLIVE[lang], scroll=True); time.sleep(5)
     end = int(len(pts) * .42)
     for i in range(0, end + 1, max(1, end // 25)): fix(pts[i])
-    fix(pts[end], 4); time.sleep(12); shot(f'{lang}-4-map')
-    tap(CENTER[lang]); time.sleep(20); fix(pts[end], 3); shot(f'{lang}-5-map-zoom')
-    back(); back(); back()
-    tap(SOS[lang], 'SOS*'); fix(pts[end], 4); shot(f'{lang}-6-sos'); back()
-    tap(T[lang][0]); shot(f'{lang}-7-settings')
-    shell('input swipe 540 1600 540 300 300'); time.sleep(1); shell('input swipe 540 1600 540 300 300'); time.sleep(2); shot(f'{lang}-8-settings2'); back()
-    print(shell("logcat -d -t 200 *:E | grep -iE 'cmt|maplibre|AndroidRuntime' | tail -15"))
+    fix(pts[end], 4); time.sleep(12); shot('el-4-map')
+    tap(CENTER[lang]); time.sleep(20); fix(pts[end], 3); shot('el-5-map-zoom')
