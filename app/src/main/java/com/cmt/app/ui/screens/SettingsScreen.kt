@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -43,7 +43,7 @@ import com.cmt.app.ui.components.CmtTopBar
 import com.cmt.app.ui.components.formatMb
 import com.cmt.app.ui.theme.Ink
 import com.cmt.app.ui.theme.CmtColors
-import com.cmt.app.ui.theme.Lime
+import com.cmt.app.ui.theme.PanelShape
 
 @Composable
 fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
@@ -119,7 +119,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                         map.savedVersion != null -> stringResource(R.string.offline_map_ready, map.savedVersion ?: 0)
                         else -> ""
                     }
-                    Text(status, color = if (map.savedVersion != null) CmtColors.ok else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                    Text(status, color = if (map.savedVersion != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                 }
                 map.progress?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth()) }
                 if (map.failed) Text(stringResource(R.string.offline_map_failed), color = MaterialTheme.colorScheme.error)
@@ -131,8 +131,9 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 Button(
                     onClick = { vm.refresh() },
                     enabled = !events.loading,
-                    colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Ink),
-                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = CmtColors.accentFill, contentColor = Ink),
+                    shape = PanelShape,
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) { Text(if (events.loading) stringResource(R.string.loading) else stringResource(R.string.sync_now), fontWeight = FontWeight.Bold) }
             }
 
@@ -165,7 +166,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
 
 @Composable
 private fun Card(content: @Composable () -> Unit) {
-    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 1.dp) {
+    Surface(shape = PanelShape, color = CmtColors.panel) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
     }
 }

@@ -18,7 +18,7 @@ object OfflineStyle {
     )
 
     val LIGHT = Palette("#B9D3E6", "#EEF1E6", "#D9E6CF", "#DCE8D2", "#CFE2C3", "#9CC0DC", "#D8D2C8", "#8A6A4A", "#FFFFFF", "#E4EBDD")
-    val DARK = Palette("#1B2B38", "#1C2420", "#1F2D23", "#212C24", "#223226", "#2E4A60", "#2F3431", "#C9A27A", "#4A5550", "#1C2420")
+    val DARK = Palette("#0B1712", "#16281F", "#1B3127", "#1B3127", "#213A2E", "#24505A", "#2B4C3D", "#C3A98A", "#47705C", "#16281F")
 
     fun build(path: String, raster: Boolean, minZoom: Int, maxZoom: Int, palette: Palette = LIGHT): String {
         val url = "pmtiles://file://$path"

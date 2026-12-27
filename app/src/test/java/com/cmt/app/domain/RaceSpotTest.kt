@@ -32,4 +32,20 @@ class RaceSpotTest {
     fun farFromEveryRoute() {
         assertNull(locateOnRoutes(routes, 38.0, 19.0))
     }
+
+    /** Races share trails: SOS from the live map must name the race the runner is following. */
+    @Test
+    fun followedRaceWinsOnSharedTrail() {
+        val beside = Track(north.points.map { TrackPoint(it.lat, it.lon + 0.0005) }) // ~40 m away
+        val shared = listOf(RaceRoute("Long", north, emptyList(), 1), RaceRoute("Short", beside, emptyList(), 2))
+        val lat = 39.0 + 5.0 / 111.195
+        assertEquals("Long", locateOnRoutes(shared, lat, 19.9)!!.title)
+        assertEquals("Short", locateOnRoutes(shared, lat, 19.9, followedId = 2)!!.title)
+    }
+
+    @Test
+    fun followedRaceFarAwayIsIgnored() {
+        val both = listOf(RaceRoute("East", east, emptyList(), 1), RaceRoute("North", north, stations, 2))
+        assertEquals("North", locateOnRoutes(both, 39.0 + 5.0 / 111.195, 19.9, followedId = 1)!!.title)
+    }
 }

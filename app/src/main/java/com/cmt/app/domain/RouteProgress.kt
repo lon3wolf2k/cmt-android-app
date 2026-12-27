@@ -101,21 +101,29 @@ fun nearestStation(stations: List<Station>, kmDone: Double): Pair<Station, Doubl
         ?.let { it to (it.km!! - kmDone) }
 
 /** A race route the SOS screen can place the runner on. */
-data class RaceRoute(val title: String, val track: Track, val stations: List<Station>)
+data class RaceRoute(val title: String, val track: Track, val stations: List<Station>, val id: Long = 0L)
 
 /** Where the runner is on a race: km along the route and the nearest aid station. */
 data class RaceSpot(val title: String, val kmDone: Double, val station: Station?, val toStationKm: Double?)
 
-/** The route the runner is on (the closest one within [maxOffM] metres), or null. */
-fun locateOnRoutes(routes: List<RaceRoute>, lat: Double, lon: Double, maxOffM: Double = 500.0): RaceSpot? {
-    var best: Pair<RaceRoute, RouteProgress>? = null
-    for (r in routes) {
-        val p = RouteMatcher(r.track).locate(lat, lon) ?: continue
-        if (p.offRouteM <= maxOffM && (best == null || p.offRouteM < best.second.offRouteM)) best = r to p
-    }
-    val (route, p) = best ?: return null
-    val near = nearestStation(route.stations, p.kmDone)
-    return RaceSpot(route.title, p.kmDone, near?.first, near?.second)
+/**
+ * The route the runner is on, or null when none is within [maxOffM] metres. Races share trails, so
+ * the race the runner is following ([followedId]) wins while they are near it; otherwise the closest.
+ */
+fun locateOnRoutes(
+    routes: List<RaceRoute>,
+    lat: Double,
+    lon: Double,
+    maxOffM: Double = 500.0,
+    followedId: Long? = null,
+): RaceSpot? {
+    val near = routes.mapNotNull { r -> RouteMatcher(r.track).locate(lat, lon)?.let { r to it } }
+        .filter { (_, p) -> p.offRouteM <= maxOffM }
+    val (route, p) = near.firstOrNull { (r, _) -> followedId != null && r.id == followedId }
+        ?: near.minByOrNull { (_, p) -> p.offRouteM }
+        ?: return null
+    val station = nearestStation(route.stations, p.kmDone)
+    return RaceSpot(route.title, p.kmDone, station?.first, station?.second)
 }
 
 /** The point at a given distance along the route (aid-station markers). */

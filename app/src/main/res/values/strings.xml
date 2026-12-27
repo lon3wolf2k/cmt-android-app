@@ -52,8 +52,8 @@
     <string name="download_gpx">Download route</string>
     <string name="show_live_position">Show my live position</string>
 
-    <string name="map_on_route">On the route · GPS ±%1$d m</string>
-    <string name="map_off_route">Off route · %1$d m away</string>
+    <string name="map_on_route">On the route, GPS ±%1$d m</string>
+    <string name="map_off_route">Off route, %1$d m away</string>
     <string name="map_waiting_gps">Waiting for GPS…</string>
     <string name="km_done">km done</string>
     <string name="km_left">km left</string>
@@ -148,4 +148,12 @@
     <string name="live_finish">Finish ≈</string>
     <string name="live_total">total %1$s</string>
     <string name="live_station_eta">≈ %1$s · at %2$s</string>
+    <string name="ascent_m">%1$s m climb</string>
+    <string name="climb">climb</string>
+    <string name="time_limit">cut-off</string>
+    <string name="limit">cut-off %1$s</string>
+    <string name="route_saved">The route is saved on the phone</string>
+    <string name="live_left">left</string>
+    <string name="station_in_km">%1$s in %2$s km</string>
+    <string name="next_station_label">Next aid station</string>
 </resources>

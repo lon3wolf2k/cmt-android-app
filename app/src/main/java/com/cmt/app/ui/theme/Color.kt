@@ -2,34 +2,39 @@ package com.cmt.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Dark: near-black ground, tonal panels without borders, bone-white text and one lime accent.
-val Night = Color(0xFF0B0D0C)
-val Panel = Color(0xFF17191A)
-val PanelHigh = Color(0xFF222526)
-val PanelHighest = Color(0xFF2C3031)
-val Bone = Color(0xFFEDEBE4)
-val Fog = Color(0xFF9EA39F)
-val FogLine = Color(0xFF3A3F3D)
+// "Mountain": the greens and the orange of the app icon and of corfumountaintrail.com.
 
-// Light (for sunlight): the same layout on pale panels.
-val Paper = Color(0xFFF3F3EE)
-val PaperPanel = Color(0xFFFFFFFF)
-val PaperHigh = Color(0xFFE6E8E1)
-val PaperHighest = Color(0xFFD9DCD3)
-val Ink = Color(0xFF111413)
-val Muted = Color(0xFF5B615D)
-val Line = Color(0xFFCDD1CA)
+// Dark: deep forest greens.
+val Forest = Color(0xFF14271E)
+val ForestPanel = Color(0xFF1F3A2E)
+val ForestTile = Color(0xFF2B4C3D)
+val ForestControl = Color(0xFF35604D)
+val ForestRidge = Color(0xFF3B6651)
+val Snow = Color(0xFFF3F6F0)
+val Lichen = Color(0xFFB4C7B9)
 
-/** The single accent: live values, the route still ahead and the main action. */
-val Lime = Color(0xFFC6F24E)
-/** Lime is unreadable as text on white, so light mode uses this olive for accent text. */
-val Olive = Color(0xFF4A6B00)
+// Light (for sunlight): the same layout on pale greens.
+val Mist = Color(0xFFF3F7F1)
+val MistPanel = Color(0xFFFFFFFF)
+val MistTile = Color(0xFFDCE7DB)
+val MistTileHigh = Color(0xFFCDDCCD)
+val MistRidge = Color(0xFFB4CDB9)
+val Moss = Color(0xFF4A6153)
 
-/** Warnings (off route, postponed). Kept apart from the lime accent and the SOS red. */
-val Amber = Color(0xFFF2A33A)
-val AmberDark = Color(0xFF9A5200)
+/** Text on light panels and on the orange accent. */
+val Ink = Forest
+
+/** The single accent: the route ahead, live values and the main action. */
+val Orange = Color(0xFFF58220)
+/** Orange as text: lighter on dark green, darker on white, so both pass 4.5:1. */
+val OrangeOnDark = Color(0xFFFF9A45)
+val OrangeOnLight = Color(0xFFA44607)
+
+/** Warnings (off route, postponed): yellow, so they are not mistaken for the accent. */
+val WarnOnDark = Color(0xFFFFD54F)
+val WarnOnLight = Color(0xFF7A5200)
 
 /** SOS stays red everywhere, distinct from the accent. */
-val SosRed = Color(0xFFE5352B)
+val SosRed = Color(0xFFD92B21)
 
-val GpsBlue = Color(0xFF1A73E8)
+val TorchYellow = Color(0xFFFFD54F)

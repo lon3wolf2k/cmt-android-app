@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
@@ -77,6 +76,7 @@ import com.cmt.app.ui.components.rememberOnline
 import com.cmt.app.ui.components.LocationUpdates
 import com.cmt.app.ui.components.hasLocationPermission
 import com.cmt.app.ui.theme.CmtColors
+import com.cmt.app.ui.theme.PanelShape
 import kotlinx.coroutines.delay
 import java.util.Date
 
@@ -92,7 +92,7 @@ private const val STALE_MS = 2 * 60 * 1000L
  * pressing send in the other app.
  */
 @Composable
-fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
+fun SosScreen(vm: AppViewModel, followedRaceId: Long?, onBack: () -> Unit) {
     val context = LocalContext.current
     val events by vm.events.collectAsStateWithLifecycle()
     val sos by vm.sos.collectAsStateWithLifecycle()
@@ -120,13 +120,13 @@ fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
     val routes by produceState(emptyList<RaceRoute>(), events.data) {
         value = events.data?.events.orEmpty().filter { !it.isPast }.flatMap { it.races }.mapNotNull { race ->
             vm.track(race.id)?.takeIf { it.points.size >= 2 }?.let { track ->
-                RaceRoute(race.title, track, race.aidStations.map { Station(it.name, it.km, it.cutoff) })
+                RaceRoute(race.title, track, race.aidStations.map { Station(it.name, it.km, it.cutoff) }, race.id)
             }
         }
     }
 
     val loc = location
-    val spot = remember(loc, routes) { loc?.let { locateOnRoutes(routes, it.latitude, it.longitude) } }
+    val spot = remember(loc, routes) { loc?.let { locateOnRoutes(routes, it.latitude, it.longitude, followedId = followedRaceId) } }
     val spotLine = spot?.let { raceLine(it) }
     val message = if (loc != null) {
         stringResource(
@@ -179,7 +179,7 @@ fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
 
 @Composable
 private fun PositionCard(context: Context, granted: Boolean, gpsOn: Boolean, loc: Location?, now: Long, spotLine: String?, onGrant: () -> Unit) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 1.dp) {
+    Surface(shape = PanelShape, color = CmtColors.panel) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.sos_your_position), fontWeight = FontWeight.Bold)
             when {
@@ -281,12 +281,14 @@ private fun SosButton(icon: ImageVector, label: String, filled: Boolean, onClick
         Button(
             onClick = onClick,
             modifier = mod,
+            shape = PanelShape,
             colors = ButtonDefaults.buttonColors(containerColor = SosRed, contentColor = Color.White),
         ) { ButtonContent(icon, label) }
     } else {
         OutlinedButton(
             onClick = onClick,
             modifier = mod,
+            shape = PanelShape,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = CmtColors.sosOutline),
         ) { ButtonContent(icon, label) }
     }

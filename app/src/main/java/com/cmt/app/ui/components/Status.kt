@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +40,8 @@ import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.cmt.app.R
+import com.cmt.app.ui.theme.CmtColors
+import com.cmt.app.ui.theme.PanelShape
 import java.util.Date
 
 /** True while the phone has a working internet connection; follows changes live. */
@@ -121,7 +121,7 @@ fun OfflineBanner(lastSync: Long, modifier: Modifier = Modifier) {
 @Composable
 fun GpsOffCard(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    Surface(modifier, shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface) {
+    Surface(modifier, shape = PanelShape, color = CmtColors.panel) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.gps_off), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
             Text(stringResource(R.string.gps_off_text))

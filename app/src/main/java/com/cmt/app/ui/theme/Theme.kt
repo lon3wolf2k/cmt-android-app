@@ -11,59 +11,59 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 private val LightColors = lightColorScheme(
-    primary = Ink,
-    onPrimary = Paper,
-    primaryContainer = Lime,
+    primary = OrangeOnLight,
+    onPrimary = Color.White,
+    primaryContainer = Orange,
     onPrimaryContainer = Ink,
-    secondary = Olive,
+    secondary = Moss,
     onSecondary = Color.White,
-    secondaryContainer = PaperHigh,
+    secondaryContainer = MistTile,
     onSecondaryContainer = Ink,
-    tertiary = Olive,
-    background = Paper,
+    tertiary = OrangeOnLight,
+    background = Mist,
     onBackground = Ink,
-    surface = Paper,
+    surface = Mist,
     onSurface = Ink,
-    surfaceVariant = PaperHigh,
-    onSurfaceVariant = Muted,
-    surfaceContainerLowest = PaperPanel,
-    surfaceContainerLow = PaperPanel,
-    surfaceContainer = PaperPanel,
-    surfaceContainerHigh = PaperHigh,
-    surfaceContainerHighest = PaperHighest,
-    outline = Line,
-    outlineVariant = Line,
+    surfaceVariant = MistTile,
+    onSurfaceVariant = Moss,
+    surfaceContainerLowest = MistPanel,
+    surfaceContainerLow = MistPanel,
+    surfaceContainer = MistPanel,
+    surfaceContainerHigh = MistTile,
+    surfaceContainerHighest = MistTileHigh,
+    outline = Color(0xFF7D9485),
+    outlineVariant = MistTile,
     inverseSurface = Ink,
-    inverseOnSurface = Paper,
+    inverseOnSurface = Mist,
     error = Color(0xFFB3261E),
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Bone,
-    onPrimary = Night,
-    primaryContainer = Lime,
-    onPrimaryContainer = Night,
-    secondary = Lime,
-    onSecondary = Night,
-    secondaryContainer = PanelHigh,
-    onSecondaryContainer = Bone,
-    tertiary = Lime,
-    background = Night,
-    onBackground = Bone,
-    surface = Night,
-    onSurface = Bone,
-    surfaceVariant = PanelHigh,
-    onSurfaceVariant = Fog,
-    surfaceContainerLowest = Night,
-    surfaceContainerLow = Panel,
-    surfaceContainer = Panel,
-    surfaceContainerHigh = PanelHigh,
-    surfaceContainerHighest = PanelHighest,
-    outline = FogLine,
-    outlineVariant = FogLine,
-    inverseSurface = Bone,
-    inverseOnSurface = Night,
-    error = Color(0xFFFF8A80),
+    primary = OrangeOnDark,
+    onPrimary = Ink,
+    primaryContainer = Orange,
+    onPrimaryContainer = Ink,
+    secondary = Lichen,
+    onSecondary = Ink,
+    secondaryContainer = ForestTile,
+    onSecondaryContainer = Snow,
+    tertiary = OrangeOnDark,
+    background = Forest,
+    onBackground = Snow,
+    surface = Forest,
+    onSurface = Snow,
+    surfaceVariant = ForestTile,
+    onSurfaceVariant = Lichen,
+    surfaceContainerLowest = Forest,
+    surfaceContainerLow = ForestPanel,
+    surfaceContainer = ForestPanel,
+    surfaceContainerHigh = ForestTile,
+    surfaceContainerHighest = ForestControl,
+    outline = Color(0xFF7E9A8A),
+    outlineVariant = ForestTile,
+    inverseSurface = Snow,
+    inverseOnSurface = Forest,
+    error = Color(0xFFFFB4AB),
 )
 
 private val LocalDark = staticCompositionLocalOf { false }
@@ -73,36 +73,36 @@ object CmtColors {
     val isDark: Boolean
         @Composable @ReadOnlyComposable get() = LocalDark.current
 
-    /** Bento panels and cards (no border, no shadow). */
+    /** Panels and cards (no border, no shadow). */
     val panel: Color
-        @Composable @ReadOnlyComposable get() = if (isDark) Panel else PaperPanel
+        @Composable @ReadOnlyComposable get() = if (isDark) ForestPanel else MistPanel
 
-    /** Tiles inside a panel. */
+    /** Tiles inside a panel, and the lines between rows. */
     val tile: Color
-        @Composable @ReadOnlyComposable get() = if (isDark) PanelHigh else PaperHigh
+        @Composable @ReadOnlyComposable get() = if (isDark) ForestTile else MistTile
 
-    /** The lime accent as text: live values, countdowns. */
+    /** Buttons and labels that float over the map. */
+    val control: Color
+        @Composable @ReadOnlyComposable get() = if (isDark) ForestControl else MistPanel
+
+    /** The mountain silhouettes drawn from the GPX elevation. */
+    val ridge: Color
+        @Composable @ReadOnlyComposable get() = if (isDark) ForestRidge else MistRidge
+
+    /** The orange accent as text: live values, countdowns. */
     val accentText: Color
-        @Composable @ReadOnlyComposable get() = if (isDark) Lime else Olive
+        @Composable @ReadOnlyComposable get() = if (isDark) OrangeOnDark else OrangeOnLight
 
-    /** Filled accent (main action, progress bar). Text on it is always [Ink]. */
-    val accentFill: Color get() = Lime
+    /** Filled accent (main action, the part already run). Text on it is always [Ink]. */
+    val accentFill: Color get() = Orange
 
     /** Warnings such as "off route". */
     val warn: Color
-        @Composable @ReadOnlyComposable get() = if (isDark) Amber else AmberDark
-
-    /** Small icons and labels that used to be brand green. */
-    val brand: Color
-        @Composable @ReadOnlyComposable get() = if (isDark) Bone else Ink
-
-    /** "On route" / "saved". */
-    val ok: Color
-        @Composable @ReadOnlyComposable get() = if (isDark) Lime else Olive
+        @Composable @ReadOnlyComposable get() = if (isDark) WarnOnDark else WarnOnLight
 
     /** Text and outlines of the secondary SOS buttons. */
     val sosOutline: Color
-        @Composable @ReadOnlyComposable get() = if (isDark) Color(0xFFFF8A80) else Color(0xFF8E0000)
+        @Composable @ReadOnlyComposable get() = if (isDark) Color(0xFFFFB4AB) else Color(0xFF8E0000)
 }
 
 @Composable

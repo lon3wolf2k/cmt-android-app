@@ -11,7 +11,10 @@ import com.cmt.app.data.api.ApiEvent
 import com.cmt.app.data.api.ApiRace
 import com.cmt.app.data.api.SosConfig
 import com.cmt.app.data.api.sosConfig
+import com.cmt.app.domain.ElevationProfile
 import com.cmt.app.domain.Track
+import com.cmt.app.domain.elevationProfile
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,6 +25,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppViewModel(private val c: AppContainer) : ViewModel() {
@@ -119,6 +123,11 @@ class AppViewModel(private val c: AppContainer) : ViewModel() {
     fun savedRouteSize(race: ApiRace): Long? = c.gpx.savedSize(race.id)
 
     suspend fun track(raceId: Long): Track? = c.gpx.track(raceId)
+
+    /** Elevation profiles of the races whose route is saved on the phone, by race id. */
+    suspend fun profiles(races: List<ApiRace>): Map<Long, ElevationProfile> = withContext(Dispatchers.Default) {
+        races.mapNotNull { race -> track(race.id)?.elevationProfile()?.let { race.id to it } }.toMap()
+    }
 
     fun downloadOfflineMap() {
         val map = events.value.data?.offlineMap ?: return
