@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
@@ -284,10 +285,7 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit,
             }
 
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-                Column(
-                    Modifier.align(Alignment.End).padding(16.dp).then(if (progress == null) Modifier.navigationBarsPadding() else Modifier),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+                val buttons: @Composable () -> Unit = {
                     SosMapButtons(showSos = sos.sosEnabled, onSos = onOpenSos)
                     Button(
                         onClick = {
@@ -305,6 +303,14 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit,
                         ),
                         modifier = Modifier.size(60.dp),
                     ) { Icon(painterResource(R.drawable.ic_my_location), contentDescription = stringResource(R.string.center_on_me)) }
+                }
+                val place = Modifier.align(Alignment.End).padding(horizontal = 16.dp, vertical = 8.dp)
+                    .then(if (progress == null) Modifier.navigationBarsPadding() else Modifier)
+                // On a short screen a column would reach up to the status card, so they stand side by side.
+                if (LocalConfiguration.current.screenHeightDp < 720) {
+                    Row(place, horizontalArrangement = Arrangement.spacedBy(8.dp)) { buttons() }
+                } else {
+                    Column(place, verticalArrangement = Arrangement.spacedBy(8.dp)) { buttons() }
                 }
                 Text(
                     stringResource(R.string.map_attribution),
@@ -352,7 +358,7 @@ private fun StatusCard(
                     progress.isOffRoute() -> stringResource(R.string.map_off_route, progress.offRouteM.toInt()) to CmtColors.warn
                     else -> stringResource(R.string.map_on_route, acc) to normal
                 }
-                if (text.isNotEmpty()) Text(text, color = color, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                if (text.isNotEmpty()) Text(text, color = color, style = MaterialTheme.typography.labelLarge, maxLines = 2)
                 if (offline) Text(stringResource(R.string.map_offline_badge), style = MaterialTheme.typography.labelSmall)
             }
         }

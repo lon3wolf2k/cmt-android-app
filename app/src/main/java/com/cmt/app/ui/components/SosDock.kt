@@ -79,23 +79,21 @@ fun SosBar(showSos: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** The same two buttons in a column, for the live map. */
+/** The same two buttons as squares, for the live map to stack or line up with its own. */
 @Composable
 fun SosMapButtons(showSos: Boolean, onSos: () -> Unit) {
     val torch = rememberTorch()
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (showSos) {
-            val label = stringResource(R.string.sos_button)
-            Button(
-                onClick = onSos,
-                colors = ButtonDefaults.buttonColors(containerColor = SosRed, contentColor = Color.White),
-                shape = PanelShape,
-                contentPadding = PaddingValues(0.dp),
-                modifier = Modifier.size(60.dp).semantics { contentDescription = label },
-            ) { Text(stringResource(R.string.sos), style = MaterialTheme.typography.titleMedium, maxLines = 1) }
-        }
-        if (torch.available) TorchToggle(torch, CmtColors.control, PanelShape)
+    if (showSos) {
+        val label = stringResource(R.string.sos_button)
+        Button(
+            onClick = onSos,
+            colors = ButtonDefaults.buttonColors(containerColor = SosRed, contentColor = Color.White),
+            shape = PanelShape,
+            contentPadding = PaddingValues(0.dp),
+            modifier = Modifier.size(60.dp).semantics { contentDescription = label },
+        ) { Text(stringResource(R.string.sos), style = MaterialTheme.typography.titleMedium, maxLines = 1) }
     }
+    if (torch.available) TorchToggle(torch, CmtColors.control, PanelShape)
 }
 
 @Composable
