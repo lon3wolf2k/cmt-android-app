@@ -79,7 +79,8 @@
     <string name="downloading">Downloading… %1$d%%</string>
     <string name="sync_now">Sync now</string>
     <string name="location">Location</string>
-    <string name="location_privacy">Used only while the live map is open. Never sent to a server.</string>
+    <string name="location_privacy">Used only while the live map or the SOS screen is open. The app does not send your position to a server. It leaves your phone only when you send it yourself, for example in an SOS message.</string>
+    <string name="privacy_policy">Privacy policy</string>
     <string name="about">Map data © OpenStreetMap contributors · Online map: OpenFreeMap</string>
     <string name="up_to_date">Up to date</string>
     <string name="sos">SOS</string>
