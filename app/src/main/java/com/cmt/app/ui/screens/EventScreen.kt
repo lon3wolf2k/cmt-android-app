@@ -1,21 +1,16 @@
 package com.cmt.app.ui.screens
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -27,25 +22,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cmt.app.R
 import com.cmt.app.data.api.ApiEvent
-import com.cmt.app.data.api.ApiRace
 import com.cmt.app.ui.AppViewModel
 import com.cmt.app.ui.components.CmtTopBar
 import com.cmt.app.ui.components.HtmlText
-import com.cmt.app.ui.components.StatusBadge
 import com.cmt.app.ui.components.formatDateRange
-import com.cmt.app.ui.components.formatKm
 import com.cmt.app.ui.theme.Ink
-import com.cmt.app.ui.theme.Lime
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import androidx.compose.runtime.produceState
+import com.cmt.app.domain.ElevationProfile
+import com.cmt.app.ui.components.LabelText
+import com.cmt.app.ui.components.RaceRow
+import com.cmt.app.ui.components.shortRaceTitle
+import com.cmt.app.ui.theme.CmtColors
+import com.cmt.app.ui.theme.PanelShape
 
 private data class Section(val title: Int, val html: String)
 
@@ -70,6 +68,8 @@ fun EventScreen(vm: AppViewModel, eventId: Long, onBack: () -> Unit, onOpenRace:
         Section(R.string.section_contact, s.contact),
     ).filter { it.html.isNotBlank() }
     var tab by rememberSaveable(eventId) { mutableIntStateOf(0) }
+    val gpxVersion by vm.gpxVersion.collectAsStateWithLifecycle()
+    val profiles by produceState(emptyMap<Long, ElevationProfile>(), event.races, gpxVersion) { value = vm.profiles(event.races) }
 
     Scaffold(topBar = { CmtTopBar(event.title, onBack) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
@@ -78,6 +78,10 @@ fun EventScreen(vm: AppViewModel, eventId: Long, onBack: () -> Unit, onOpenRace:
                 edgePadding = 12.dp,
                 containerColor = MaterialTheme.colorScheme.background,
                 divider = {},
+                contentColor = MaterialTheme.colorScheme.onBackground,
+                indicator = { positions ->
+                    TabRowDefaults.SecondaryIndicator(Modifier.tabIndicatorOffset(positions[tab]), height = 4.dp, color = CmtColors.accentFill)
+                },
             ) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.section_races)) })
                 sections.forEachIndexed { i, sec ->
@@ -89,10 +93,23 @@ fun EventScreen(vm: AppViewModel, eventId: Long, onBack: () -> Unit, onOpenRace:
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val date = event.dateLabel.ifBlank { formatDateRange(event.startDate, event.endDate) }
-                if (date.isNotBlank()) com.cmt.app.ui.components.EyebrowText(date)
+                if (date.isNotBlank()) LabelText(date)
                 LinkButtons(event)
                 if (tab == 0) {
-                    event.races.forEach { race -> RaceRow(race) { onOpenRace(race.id) } }
+                    val topM = profiles.values.maxOfOrNull { it.maxM } ?: 1.0
+                    Column {
+                        event.races.forEach { race ->
+                            val day = race.date.ifBlank { null }?.let { formatDateRange(it, "") }
+                            RaceRow(
+                                race = race,
+                                profile = profiles[race.id],
+                                topM = topM,
+                                onClick = { onOpenRace(race.id) },
+                                title = shortRaceTitle(event.title, race.title),
+                                whenText = listOfNotNull(day, race.startTime.ifBlank { null }).joinToString(", "),
+                            )
+                        }
+                    }
                 } else {
                     sections.getOrNull(tab - 1)?.let { HtmlText(it.html, Modifier.fillMaxWidth()) }
                 }
@@ -110,8 +127,9 @@ private fun LinkButtons(event: ApiEvent) {
         if (l.registration.isNotBlank()) {
             Button(
                 onClick = { uri.openUri(l.registration) },
-                colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Ink),
-            ) { Text(stringResource(R.string.registration) + " ›", fontWeight = FontWeight.Bold) }
+                colors = ButtonDefaults.buttonColors(containerColor = CmtColors.accentFill, contentColor = Ink),
+                shape = PanelShape,
+            ) { Text(stringResource(R.string.registration), fontWeight = FontWeight.Bold) }
         }
         listOf(
             R.string.live_timing to l.live,
@@ -119,34 +137,7 @@ private fun LinkButtons(event: ApiEvent) {
             R.string.results to l.results,
             R.string.gallery to l.gallery,
         ).filter { it.second.isNotBlank() }.forEach { (label, url) ->
-            OutlinedButton(onClick = { uri.openUri(url) }) { Text(stringResource(label)) }
-        }
-    }
-}
-
-@Composable
-private fun RaceRow(race: ApiRace, onClick: () -> Unit) {
-    androidx.compose.material3.Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = com.cmt.app.ui.theme.PanelShape,
-        color = com.cmt.app.ui.theme.CmtColors.panel,
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            race.distanceKm?.let {
-                com.cmt.app.ui.components.BigNumber(formatKm(it), stringResource(R.string.km), size = 34.sp, modifier = Modifier.padding(end = 14.dp))
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(race.title, style = MaterialTheme.typography.titleLarge)
-                val facts = listOfNotNull(
-                    race.elevationGainM?.let { "%.0f m D+".format(it) },
-                    race.date.ifBlank { null }?.let { formatDateRange(it, "") + (race.startTime.ifBlank { null }?.let { t -> " · $t" } ?: "") },
-                )
-                if (facts.isNotEmpty()) {
-                    Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            if (race.status != "scheduled") StatusBadge(race.status)
+            OutlinedButton(onClick = { uri.openUri(url) }, shape = PanelShape) { Text(stringResource(label)) }
         }
     }
 }

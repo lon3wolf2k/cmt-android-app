@@ -51,8 +51,8 @@
     <string name="download_gpx">Λήψη διαδρομής</string>
     <string name="show_live_position">Δείξε μου live τη θέση μου</string>
 
-    <string name="map_on_route">Πάνω στη διαδρομή · GPS ±%1$d m</string>
-    <string name="map_off_route">Εκτός διαδρομής · %1$d m μακριά</string>
+    <string name="map_on_route">Πάνω στη διαδρομή, GPS ±%1$d m</string>
+    <string name="map_off_route">Εκτός διαδρομής, %1$d m μακριά</string>
     <string name="map_waiting_gps">Αναμονή για GPS…</string>
     <string name="km_done">km διανύθηκαν</string>
     <string name="km_left">km απομένουν</string>
@@ -146,4 +146,12 @@
     <string name="live_finish">Τερματισμός ≈</string>
     <string name="live_total">σύνολο %1$s</string>
     <string name="live_station_eta">≈ %1$s · στις %2$s</string>
+    <string name="ascent_m">%1$s m ανάβαση</string>
+    <string name="climb">ανάβαση</string>
+    <string name="time_limit">χρονικό όριο</string>
+    <string name="limit">όριο %1$s</string>
+    <string name="route_saved">Η διαδρομή είναι αποθηκευμένη στο κινητό</string>
+    <string name="live_left">απομένουν</string>
+    <string name="station_in_km">%1$s σε %2$s km</string>
+    <string name="next_station_label">Επόμενος σταθμός</string>
 </resources>

@@ -91,6 +91,7 @@ private fun AppNav(
             EventsScreen(
                 vm = vm,
                 onOpenEvent = { nav.navigate(Routes.event(it)) },
+                onOpenRace = { eventId, raceId -> nav.navigate(Routes.race(eventId, raceId)) },
                 onOpenSettings = { nav.navigate(Routes.SETTINGS) },
                 onOpenSos = { nav.navigate(Routes.SOS) },
             )
@@ -124,7 +125,13 @@ private fun AppNav(
         composable(Routes.MAP, arguments = ids) { entry ->
             val eventId = entry.arguments?.getLong("eventId") ?: 0L
             val raceId = entry.arguments?.getLong("raceId") ?: 0L
-            MapScreen(vm = vm, eventId = eventId, raceId = raceId, onBack = { nav.popBackStack() })
+            MapScreen(
+                vm = vm,
+                eventId = eventId,
+                raceId = raceId,
+                onBack = { nav.popBackStack() },
+                onOpenSos = { nav.navigate(Routes.SOS) },
+            )
         }
     }
 }
