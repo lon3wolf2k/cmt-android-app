@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -168,6 +170,9 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit,
     // Height of the progress panel, so the map's own logo and credits stay visible above it.
     var panelPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
+    val statusBar = WindowInsets.statusBars.getTop(density)
+    // True once the runner has moved the map or centred it: then the app leaves the camera alone.
+    var cameraTaken by remember { mutableStateOf(false) }
     LaunchedEffect(map, panelPx) {
         val ui = map?.uiSettings ?: return@LaunchedEffect
         val gap = with(density) { 4.dp.roundToPx() }
@@ -180,24 +185,33 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit,
             val t = track
             MapLibreView(Modifier.fillMaxSize()) { mapView ->
                 mapView.getMapAsync { m ->
+                    m.addOnCameraMoveStartedListener { reason ->
+                        if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) cameraTaken = true
+                    }
                     map = m
-                    val builder = if (offline) {
-                        Style.Builder().fromJson(
-                            OfflineStyle.build(
-                                vm.offlineMapFile.absolutePath,
-                                raster = offlineState.savedTileType.lowercase() in setOf("png", "jpg", "jpeg", "webp", "avif"),
-                                minZoom = offerMap?.minZoom ?: 0,
-                                maxZoom = offerMap?.maxZoom ?: 14,
-                                palette = if (dark) OfflineStyle.DARK else OfflineStyle.LIGHT,
-                            )
+                }
+            }
+
+            // The base map follows the theme, also when the phone turns dark or light during a run.
+            LaunchedEffect(map, dark) {
+                val m = map ?: return@LaunchedEffect
+                style = null
+                val builder = if (offline) {
+                    Style.Builder().fromJson(
+                        OfflineStyle.build(
+                            vm.offlineMapFile.absolutePath,
+                            raster = offlineState.savedTileType.lowercase() in setOf("png", "jpg", "jpeg", "webp", "avif"),
+                            minZoom = offerMap?.minZoom ?: 0,
+                            maxZoom = offerMap?.maxZoom ?: 14,
+                            palette = if (dark) OfflineStyle.DARK else OfflineStyle.LIGHT,
                         )
-                    } else {
-                        Style.Builder().fromUri(if (dark) BuildConfig.ONLINE_STYLE_URL_DARK else BuildConfig.ONLINE_STYLE_URL)
-                    }
-                    m.setStyle(builder) { s ->
-                        if (dark && !offline) MapTint.forest(s)
-                        style = s
-                    }
+                    )
+                } else {
+                    Style.Builder().fromUri(if (dark) BuildConfig.ONLINE_STYLE_URL_DARK else BuildConfig.ONLINE_STYLE_URL)
+                }
+                m.setStyle(builder) { s ->
+                    if (dark && !offline) MapTint.forest(s)
+                    style = s
                 }
             }
 
@@ -206,8 +220,22 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit,
                 val s = style ?: return@LaunchedEffect
                 if (t == null || t.points.size < 2) return@LaunchedEffect
                 addRouteLayers(s, t, stations, dark)
+            }
+
+            // Show the whole route in the part of the map that nothing covers, until the runner moves the map.
+            LaunchedEffect(map, t, panelPx) {
+                val m = map ?: return@LaunchedEffect
+                if (cameraTaken || t == null || t.points.size < 2) return@LaunchedEffect
                 val bounds = LatLngBounds.Builder().includes(t.points.map { LatLng(it.lat, it.lon) }).build()
-                map?.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, 80))
+                val edge = with(density) { 24.dp.roundToPx() }
+                val top = statusBar + with(density) { 92.dp.roundToPx() }
+                val bottom = panelPx + with(density) { 36.dp.roundToPx() }
+                val update = if (m.height - top - bottom > 4 * edge) {
+                    CameraUpdateFactory.newLatLngBounds(bounds, edge, top, edge, bottom)
+                } else {
+                    CameraUpdateFactory.newLatLngBounds(bounds, edge)
+                }
+                m.moveCamera(update)
             }
 
             // Move the blue dot and the "done" part of the route on each GPS fix.
@@ -263,6 +291,7 @@ fun MapScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit,
                     SosMapButtons(showSos = sos.sosEnabled, onSos = onOpenSos)
                     Button(
                         onClick = {
+                            cameraTaken = true
                             location?.let { map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(it.latitude, it.longitude), 15.0)) }
                         },
                         enabled = location != null,

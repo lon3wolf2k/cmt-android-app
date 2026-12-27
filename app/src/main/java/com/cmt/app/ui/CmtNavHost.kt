@@ -36,10 +36,12 @@ import com.cmt.app.ui.screens.SosScreen
 private object Routes {
     const val EVENTS = "events"
     const val SETTINGS = "settings"
-    const val SOS = "sos"
+    const val SOS = "sos?raceId={raceId}"
     const val EVENT = "event/{eventId}"
     const val RACE = "race/{eventId}/{raceId}"
     const val MAP = "map/{eventId}/{raceId}"
+    /** [raceId]: the race being followed on the live map, if any. */
+    fun sos(raceId: Long = 0L) = "sos?raceId=$raceId"
     fun event(id: Long) = "event/$id"
     fun race(eventId: Long, raceId: Long) = "race/$eventId/$raceId"
     fun map(eventId: Long, raceId: Long) = "map/$eventId/$raceId"
@@ -93,14 +95,17 @@ private fun AppNav(
                 onOpenEvent = { nav.navigate(Routes.event(it)) },
                 onOpenRace = { eventId, raceId -> nav.navigate(Routes.race(eventId, raceId)) },
                 onOpenSettings = { nav.navigate(Routes.SETTINGS) },
-                onOpenSos = { nav.navigate(Routes.SOS) },
+                onOpenSos = { nav.navigate(Routes.sos()) },
             )
         }
         composable(Routes.SETTINGS) {
             SettingsScreen(vm = vm, onBack = { nav.popBackStack() })
         }
-        composable(Routes.SOS) {
-            SosScreen(vm = vm, onBack = { nav.popBackStack() })
+        composable(
+            Routes.SOS,
+            arguments = listOf(navArgument("raceId") { type = NavType.LongType; defaultValue = 0L }),
+        ) { entry ->
+            SosScreen(vm = vm, followedRaceId = entry.arguments?.getLong("raceId")?.takeIf { it > 0 }, onBack = { nav.popBackStack() })
         }
         composable(Routes.EVENT, arguments = ids.take(1)) { entry ->
             val eventId = entry.arguments?.getLong("eventId") ?: 0L
@@ -130,7 +135,7 @@ private fun AppNav(
                 eventId = eventId,
                 raceId = raceId,
                 onBack = { nav.popBackStack() },
-                onOpenSos = { nav.navigate(Routes.SOS) },
+                onOpenSos = { nav.navigate(Routes.sos(raceId)) },
             )
         }
     }

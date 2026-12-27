@@ -21,10 +21,12 @@ internal object MapTint {
                     "landcover", "landuse" -> "#1B3127"
                     "park" -> "#213A2E"
                     "building" -> "#2B4C3D"
+                    "aeroway" -> "#24402F"
                     else -> null
                 }?.let { layer.setProperties(PropertyFactory.fillColor(it)) }
                 is LineLayer -> when (layer.sourceLayer) {
                     "transportation" -> "#3B6651"
+                    "aeroway" -> "#2B4C3D"
                     "waterway" -> "#24505A"
                     else -> null
                 }?.let { layer.setProperties(PropertyFactory.lineColor(it)) }

@@ -90,41 +90,45 @@ fun RaceScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit
             }
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
-            RaceHeader(race, race.distanceKm ?: track?.totalKm, profile, onBack)
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            // Keeps scrolled content out from under the clock.
+            Spacer(Modifier.fillMaxWidth().background(CmtColors.panel).statusBarsPadding())
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                RaceHeader(race, race.distanceKm ?: track?.totalKm, profile, onBack)
 
-            Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (race.aidStations.isNotEmpty()) {
-                    Column {
-                        Text(stringResource(R.string.aid_stations), style = MaterialTheme.typography.headlineSmall)
-                        AidStationRows(race.aidStations)
-                    }
-                }
-
-                if (race.finishLocation.name.isNotBlank()) {
-                    Column {
-                        LabelText(stringResource(R.string.finish))
-                        Text(race.finishLocation.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                    }
-                }
-                if (race.excerpt.isNotBlank()) Text(race.excerpt, style = MaterialTheme.typography.bodyLarge)
-
-                // Is the route on the phone?
-                val saved = vm.savedRouteSize(race)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (saved != null) {
-                        Text("${stringResource(R.string.route_saved)} (${formatMb(saved)})", fontWeight = FontWeight.Bold)
-                    } else {
-                        LabelText(stringResource(if (race.gpx == null) R.string.gpx_missing else R.string.gpx_not_saved))
-                    }
-                    if (race.gpx != null && saved == null) {
-                        OutlinedButton(onClick = { vm.downloadRoute(race) }, enabled = race.id !in loading, shape = PanelShape) {
-                            Text(if (race.id in loading) stringResource(R.string.loading) else stringResource(R.string.download_gpx))
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    if (race.aidStations.isNotEmpty()) {
+                        Column {
+                            Text(stringResource(R.string.aid_stations), style = MaterialTheme.typography.headlineSmall)
+                            AidStationRows(race.aidStations)
                         }
                     }
-                }
 
-                Links(race) { uri.openUri(it) }
+                    if (race.finishLocation.name.isNotBlank()) {
+                        Column {
+                            LabelText(stringResource(R.string.finish))
+                            Text(race.finishLocation.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    if (race.excerpt.isNotBlank()) Text(race.excerpt, style = MaterialTheme.typography.bodyLarge)
+
+                    // Is the route on the phone?
+                    val saved = vm.savedRouteSize(race)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (saved != null) {
+                            Text("${stringResource(R.string.route_saved)} (${formatMb(saved)})", fontWeight = FontWeight.Bold)
+                        } else {
+                            LabelText(stringResource(if (race.gpx == null) R.string.gpx_missing else R.string.gpx_not_saved))
+                        }
+                        if (race.gpx != null && saved == null) {
+                            OutlinedButton(onClick = { vm.downloadRoute(race) }, enabled = race.id !in loading, shape = PanelShape) {
+                                Text(if (race.id in loading) stringResource(R.string.loading) else stringResource(R.string.download_gpx))
+                            }
+                        }
+                    }
+
+                    Links(race) { uri.openUri(it) }
+                }
             }
         }
     }
@@ -134,7 +138,7 @@ fun RaceScreen(vm: AppViewModel, eventId: Long, raceId: Long, onBack: () -> Unit
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RaceHeader(race: ApiRace, km: Double?, profile: ElevationProfile?, onBack: () -> Unit) {
-    Column(Modifier.fillMaxWidth().background(CmtColors.panel).statusBarsPadding()) {
+    Column(Modifier.fillMaxWidth().background(CmtColors.panel)) {
         Row(
             Modifier.padding(start = 16.dp, end = 20.dp, top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),

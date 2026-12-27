@@ -62,6 +62,6 @@ back(); time.sleep(2); shot('l-race'); back(); time.sleep(2); shot('l-events')
 shell('input swipe 540 1400 540 300 400'); time.sleep(1); shot('l-events-2')
 # Narrow phone with large letters.
 shell('wm size 1080x1920'); shell('wm density 480'); shell('settings put system font_scale 1.3'); time.sleep(8); shot('big-events')
-tap('CMT Ultra', scroll=True); time.sleep(4); shot('big-race')
+shell('input swipe 540 600 540 1700 200'); shell('input swipe 540 600 540 1700 200'); time.sleep(2); tap('CMT Ultra'); time.sleep(4); shot('big-race')
 tap(SHOWLIVE['el']); time.sleep(10); fix(pts[-1], 3); time.sleep(6); shot('big-map')
 print(sh('logcat', '-d', '-s', 'AndroidRuntime:E').decode(errors='replace')[-3000:])

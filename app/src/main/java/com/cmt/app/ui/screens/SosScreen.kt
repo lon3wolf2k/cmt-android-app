@@ -92,7 +92,7 @@ private const val STALE_MS = 2 * 60 * 1000L
  * pressing send in the other app.
  */
 @Composable
-fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
+fun SosScreen(vm: AppViewModel, followedRaceId: Long?, onBack: () -> Unit) {
     val context = LocalContext.current
     val events by vm.events.collectAsStateWithLifecycle()
     val sos by vm.sos.collectAsStateWithLifecycle()
@@ -120,13 +120,13 @@ fun SosScreen(vm: AppViewModel, onBack: () -> Unit) {
     val routes by produceState(emptyList<RaceRoute>(), events.data) {
         value = events.data?.events.orEmpty().filter { !it.isPast }.flatMap { it.races }.mapNotNull { race ->
             vm.track(race.id)?.takeIf { it.points.size >= 2 }?.let { track ->
-                RaceRoute(race.title, track, race.aidStations.map { Station(it.name, it.km, it.cutoff) })
+                RaceRoute(race.title, track, race.aidStations.map { Station(it.name, it.km, it.cutoff) }, race.id)
             }
         }
     }
 
     val loc = location
-    val spot = remember(loc, routes) { loc?.let { locateOnRoutes(routes, it.latitude, it.longitude) } }
+    val spot = remember(loc, routes) { loc?.let { locateOnRoutes(routes, it.latitude, it.longitude, followedId = followedRaceId) } }
     val spotLine = spot?.let { raceLine(it) }
     val message = if (loc != null) {
         stringResource(
